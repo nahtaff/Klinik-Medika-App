@@ -1,43 +1,24 @@
-import { collection, getDocs, limit, query } from "firebase/firestore/lite";
-import { db, loadContactInfo } from "@/lib/firestore";
-import { HARI_LABEL, HARI_URUTAN, hariIniKey } from "@/lib/hari";
-import { groupJadwalByHari, type JadwalEntry } from "@/lib/jadwal";
+import Link from "next/link";
+import { loadDoctors, type Doctor } from "@/lib/firestore";
+import { HARI_LABEL, HARI_URUTAN } from "@/lib/hari";
+import { groupJadwalByHari, kalenderPraktik } from "@/lib/jadwal";
 import { isFilled } from "@/lib/text";
-import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { Card } from "@/components/Card";
-import { AvailabilityBadge, BadgeHariIni } from "@/components/HariIni";
+import {
+  AvailabilityBadge,
+  BadgeHariIni,
+  DaftarTanggal,
+} from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
-import { ClockIcon, PersonIcon, WhatsAppIcon } from "@/components/icons";
-
-interface Doctor {
-  nama?: string;
-  spesialisasi?: string;
-  foto_url?: string;
-  jadwal_praktik?: JadwalEntry[];
-}
+import { CalendarIcon, ClockIcon, PersonIcon } from "@/components/icons";
 
 function daySeparatorClass(index: number): string {
   return index < 2 ? "" : "md:border-t border-foreground/10";
 }
 
-// Klinik satu dokter → ambil satu dokumen saja, tidak ada pemilihan dokter.
-async function loadJadwal(): Promise<{
-  doctor: Doctor;
-  whatsapp?: string;
-} | null> {
-  const [doctorSnap, contact] = await Promise.all([
-    getDocs(query(collection(db, "doctors"), limit(1))),
-    loadContactInfo(),
-  ]);
-  if (doctorSnap.empty) return null;
-  return {
-    doctor: doctorSnap.docs[0].data() as Doctor,
-    whatsapp: contact?.nomor_whatsapp,
-  };
-}
-
+// FR-03. Server Component; revalidasi ISR diatur sekali di app/layout.tsx.
 export default async function JadwalDokter() {
-  const data = await loadJadwal();
+  const doctors = await loadDoctors();
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
@@ -46,12 +27,24 @@ export default async function JadwalDokter() {
           Jadwal Dokter
         </h1>
         <p className="mt-1 text-sm text-foreground/60">
-          Jadwal praktik dokter di klinik ini bersifat tetap.
+          Jadwal praktik dan ketersediaan dokter.
         </p>
       </header>
 
-      {data ? (
-        <JadwalContent doctor={data.doctor} whatsapp={data.whatsapp} />
+      {doctors.length > 0 ? (
+        <>
+          {doctors.map((doctor) => (
+            <JadwalContent key={doctor.id} doctor={doctor} />
+          ))}
+          {/* K9: pendaftaran lewat aplikasi; tombol WA mengambang tetap ada. */}
+          <Link
+            href="/daftar"
+            prefetch={false}
+            className="rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+          >
+            Daftar Kunjungan
+          </Link>
+        </>
       ) : (
         <EmptyState message="Data dokter belum tersedia." />
       )}
@@ -59,20 +52,19 @@ export default async function JadwalDokter() {
   );
 }
 
-function JadwalContent({
-  doctor,
-  whatsapp,
-}: {
-  doctor: Doctor;
-  whatsapp: string | undefined;
-}) {
+function JadwalContent({ doctor }: { doctor: Doctor }) {
   const hasNama = isFilled(doctor.nama);
   const hasSpesialisasi = isFilled(doctor.spesialisasi);
   const hasFoto = isFilled(doctor.foto_url);
-  const hasWhatsapp = isFilled(whatsapp);
 
   const jadwalByHari = groupJadwalByHari(doctor.jadwal_praktik);
   const hasJadwalData = jadwalByHari.size > 0;
+  // Nilai awal dari server; komponen klien menghitung ulang dengan jam perangkat.
+  const kalender = {
+    jadwal: doctor.jadwal_praktik,
+    berhalangan: doctor.tanggal_berhalangan,
+    awal: kalenderPraktik(jadwalByHari, doctor.tanggal_berhalangan, new Date()),
+  };
 
   if (!hasNama && !hasSpesialisasi && !hasFoto && !hasJadwalData) {
     return <EmptyState message="Data dokter belum dilengkapi." />;
@@ -110,28 +102,8 @@ function JadwalContent({
 
         {hasJadwalData && (
           <div className="mt-3">
-            <BadgeHariIni
-              hariPraktik={[...jadwalByHari.keys()]}
-              awal={jadwalByHari.has(hariIniKey())}
-            />
+            <BadgeHariIni {...kalender} />
           </div>
-        )}
-
-        {/* Baris, bukan tombol hijau, seperti di mockup: hijau WhatsApp
-            terlalu terang untuk teks putih (1.98:1). */}
-        {hasWhatsapp && (
-          <a
-            href={buildWhatsAppLink(
-              whatsapp!,
-              "Halo, saya ingin membuat janji temu"
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 flex min-h-11 items-center gap-2 border-t border-foreground/10 pt-3 text-sm font-semibold text-foreground underline-offset-4 hover:underline"
-          >
-            <WhatsAppIcon className="h-5 w-5 shrink-0 text-whatsapp" />
-            Hubungi via WhatsApp untuk janji temu
-          </a>
         )}
       </section>
 
@@ -173,7 +145,12 @@ function JadwalContent({
           </p>
         )}
       </Card>
+
+      {hasJadwalData && (
+        <Card title="14 Hari ke Depan" icon={<CalendarIcon />}>
+          <DaftarTanggal {...kalender} />
+        </Card>
+      )}
     </div>
   );
 }
-

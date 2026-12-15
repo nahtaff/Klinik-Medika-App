@@ -1,4 +1,4 @@
-import { normalizeHari, type Hari } from "@/lib/hari";
+import { hariKey, normalizeHari, tanggalWib, type Hari } from "@/lib/hari";
 
 export interface JadwalEntry {
   hari?: string;
@@ -29,4 +29,57 @@ export function groupJadwalByHari(
     byHari.set(hari, sesi);
   }
   return byHari;
+}
+
+export type StatusTanggal = "tersedia" | "tutup" | "berhalangan";
+
+export interface HariKalender {
+  tanggal: string; // "YYYY-MM-DD" WIB
+  hari: Hari;
+  sesi: Sesi[];
+  status: StatusTanggal;
+}
+
+// FR-07: tanggal yang boleh dipilih hanya yang berstatus Tersedia. Dipakai
+// pilihan tanggal di Daftar dan divalidasi ulang di server.
+export function validasiTanggalPraktik(
+  kalender: HariKalender[],
+  tanggal: string
+): { ok: true } | { ok: false; pesan: string } {
+  const hari = kalender.find((k) => k.tanggal === tanggal);
+  if (!hari) {
+    return {
+      ok: false,
+      pesan: "Tanggal di luar 14 hari ke depan. Pilih tanggal praktik lain.",
+    };
+  }
+  if (hari.status === "tutup") {
+    return { ok: false, pesan: "Dokter tidak praktik pada tanggal itu." };
+  }
+  if (hari.status === "berhalangan") {
+    return { ok: false, pesan: "Dokter berhalangan pada tanggal itu." };
+  }
+  return { ok: true };
+}
+
+// FR-03: status tiap tanggal mulai `mulai` (WIB). Hari tanpa jadwal praktik =
+// Tutup; hari praktik yang ditandai admin = Berhalangan. Dipakai halaman
+// Jadwal, pilihan tanggal di Daftar, dan validasi pendaftaran di server.
+export function kalenderPraktik(
+  jadwalByHari: Map<Hari, Sesi[]>,
+  berhalangan: string[] | undefined,
+  mulai: Date,
+  jumlahHari = 14
+): HariKalender[] {
+  const libur = new Set(berhalangan ?? []);
+  return Array.from({ length: jumlahHari }, (_, i) => {
+    // WIB tanpa DST: tiap hari tepat 24 jam.
+    const date = new Date(mulai.getTime() + i * 86_400_000);
+    const tanggal = tanggalWib(date);
+    const hari = hariKey(date);
+    const sesi = jadwalByHari.get(hari) ?? [];
+    const status: StatusTanggal =
+      sesi.length === 0 ? "tutup" : libur.has(tanggal) ? "berhalangan" : "tersedia";
+    return { tanggal, hari, sesi, status };
+  });
 }

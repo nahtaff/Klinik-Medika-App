@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { hariIniKey, statusHariIni, type Hari } from "@/lib/hari";
+import { labelTanggal, statusHariIni } from "@/lib/hari";
+import {
+  groupJadwalByHari,
+  kalenderPraktik,
+  type HariKalender,
+  type JadwalEntry,
+  type StatusTanggal,
+} from "@/lib/jadwal";
 
 // Halaman publik di-cache (ISR) dan bisa saja pertama dibuka keesokan
 // harinya, jadi bagian yang bergantung pada "hari ini" dihitung ulang dengan
@@ -29,21 +36,70 @@ export function StatusHariIni({
   );
 }
 
-export function BadgeHariIni({
-  hariPraktik,
-  awal,
-}: {
-  hariPraktik: Hari[];
-  awal: boolean;
-}) {
-  const [tersedia, setTersedia] = useState(awal);
-  useEffect(() => setTersedia(hariPraktik.includes(hariIniKey())), [hariPraktik]);
+// FR-03: status per tanggal untuk 14 hari ke depan (K5), dihitung ulang dengan
+// jam perangkat. Elemen pertama = hari ini, dipakai juga oleh badge di kartu
+// dokter. `awal` dihitung server dari data yang sama.
+interface KalenderProps {
+  jadwal: JadwalEntry[] | undefined;
+  berhalangan: string[] | undefined;
+  awal: HariKalender[];
+}
 
+function useKalender({ jadwal, berhalangan, awal }: KalenderProps): HariKalender[] {
+  const [hari, setHari] = useState(awal);
+  useEffect(
+    () => setHari(kalenderPraktik(groupJadwalByHari(jadwal), berhalangan, new Date())),
+    [jadwal, berhalangan]
+  );
+  return hari;
+}
+
+const LABEL_STATUS: Record<StatusTanggal, string> = {
+  tersedia: "Tersedia",
+  tutup: "Tutup",
+  berhalangan: "Berhalangan",
+};
+
+export function BadgeHariIni(props: KalenderProps) {
+  const [hariIni] = useKalender(props);
   return (
     <AvailabilityBadge
-      available={tersedia}
-      label={tersedia ? "Tersedia Hari Ini" : "Tidak Praktik Hari Ini"}
+      available={hariIni.status === "tersedia"}
+      label={`${LABEL_STATUS[hariIni.status]} Hari Ini`}
     />
+  );
+}
+
+export function DaftarTanggal(props: KalenderProps) {
+  const hari = useKalender(props);
+  return (
+    <ul className="grid gap-x-6 divide-y divide-foreground/10 md:grid-cols-2 md:divide-y-0">
+      {hari.map(({ tanggal, sesi, status }, index) => (
+        <li
+          key={tanggal}
+          className={`flex items-center justify-between gap-2 py-2 text-sm ${
+            index < 2 ? "" : "border-foreground/10 md:border-t"
+          }`}
+        >
+          <span className="text-foreground/70">{labelTanggal(tanggal)}</span>
+          <div className="flex items-center gap-2">
+            {status === "tersedia" && (
+              <span className="flex flex-col text-right font-medium text-foreground">
+                {sesi.map(({ jam_mulai, jam_selesai }, i) => (
+                  <span key={i}>
+                    {jam_mulai} - {jam_selesai}
+                  </span>
+                ))}
+              </span>
+            )}
+            <AvailabilityBadge
+              available={status === "tersedia"}
+              label={LABEL_STATUS[status]}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

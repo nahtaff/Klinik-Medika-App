@@ -40,10 +40,6 @@ const withSerwist = withSerwistInit({
   // Service worker hanya diaktifkan pada build production. Di dev (Turbopack)
   // SW dimatikan supaya tidak mengganggu hot-reload & menghindari cache basi.
   disable: process.env.NODE_ENV === "development",
-  // Jangan precache chunk halaman sensitif. Rute /rekam-medis sudah
-  // network-only di sw.ts; ini memastikan kodenya pun tidak ikut disimpan.
-  // (Serwist tetap menambahkan exclude default-nya sendiri ke daftar ini.)
-  exclude: [/app[\\/]rekam-medis/],
 });
 
 export default withSerwist(nextConfig);

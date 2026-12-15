@@ -57,8 +57,34 @@ const EN_TO_HARI: Record<string, Hari> = {
   Sat: "sabtu",
 };
 
+export function hariKey(date: Date): Hari {
+  return EN_TO_HARI[HARI_WIB.format(date)];
+}
+
 export function hariIniKey(): Hari {
-  return EN_TO_HARI[HARI_WIB.format(new Date())];
+  return hariKey(new Date());
+}
+
+// "YYYY-MM-DD" dalam WIB; format yang disimpan di Firestore
+// (tanggal_berhalangan, tanggal pendaftaran). en-CA = urutan tahun-bulan-hari.
+const TANGGAL_WIB = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+});
+
+export function tanggalWib(date: Date): string {
+  return TANGGAL_WIB.format(date);
+}
+
+const LABEL_TANGGAL = new Intl.DateTimeFormat("id-ID", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "Asia/Jakarta",
+});
+
+// "2026-12-15" -> "Sel, 15 Des"
+export function labelTanggal(tanggal: string): string {
+  return LABEL_TANGGAL.format(new Date(`${tanggal}T00:00:00+07:00`));
 }
 
 // Jawaban pertama yang dicari pasien di Beranda: "hari ini buka jam berapa?".

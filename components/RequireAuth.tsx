@@ -1,22 +1,24 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 
-// Bungkus halaman yang butuh sesi OTP aktif (mis. Rekam Medis / F4).
+// Bungkus halaman yang butuh sesi OTP aktif (Daftar, Status, Akun).
 // Session habis atau logout → status jadi "unauthenticated" lewat
 // onAuthStateChanged di AuthProvider, efek di bawah langsung mengusir
-// ke /login sehingga akses tidak pernah "nyangkut" terbuka.
+// ke /login sehingga akses tidak pernah "nyangkut" terbuka. Halaman asal
+// dibawa lewat ?next= supaya setelah OTP pasien kembali ke sana (FR-06.2).
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.replace("/login");
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     }
-  }, [status, router]);
+  }, [status, router, pathname]);
 
   if (status !== "authenticated") {
     return (

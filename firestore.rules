@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// NFR-04. Dipublikasikan manual lewat Firebase Console > Firestore > Rules.
+// Semua penulisan lewat server (Admin SDK, tidak terkena rules), jadi client
+// tidak pernah boleh menulis. Rules ini hanya mengatur siapa boleh membaca.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Nomor HP E.164 dari token OTP; tidak ada untuk akun admin (email).
+    function phone() {
+      return request.auth.token.phone_number;
+    }
+
+    function isAdmin() {
+      let path = /databases/$(database)/documents/users/$(request.auth.uid);
+      return signedIn() && exists(path) && get(path).data.peran == "admin";
+    }
+
+    // Admin: users/{uid}. Pasien: users/{+62...}.
+    match /users/{id} {
+      allow read: if signedIn() && (id == request.auth.uid || id == phone()) || isAdmin();
+      allow write: if false;
+    }
+
+    // Query pasien wajib memfilter nomor_telepon == nomornya sendiri.
+    match /registrations/{id} {
+      allow read: if signedIn() && resource.data.nomor_telepon == phone() || isAdmin();
+      allow write: if false;
+    }
+
+    match /medical_records/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /doctors/{id}      { allow read: if true; allow write: if false; }
+    match /services/{id}     { allow read: if true; allow write: if false; }
+    match /config_faq/{id}   { allow read: if true; allow write: if false; }
+    match /contact_info/{id} { allow read: if true; allow write: if false; }
+  }
+}

@@ -14,14 +14,13 @@ declare const self: ServiceWorkerGlobalScope;
 // Firestore tidak perlu dikecualikan: Firestore Lite selalu mengirim POST,
 // sedangkan Serwist hanya menangani GET, jadi request-nya langsung ke jaringan.
 
-// Rute sensitif yang TIDAK boleh pernah masuk cache (data kesehatan pribadi
-// & gerbang otentikasi). Selalu ambil dari jaringan, tidak pernah disimpan.
+// Rute yang TIDAK boleh pernah masuk cache (data pribadi pasien, panel admin,
+// gerbang otentikasi). Selalu ambil dari jaringan, tidak pernah disimpan.
+const SENSITIVE_ROUTES = ["/login", "/daftar", "/status", "/akun", "/admin"];
+
 function isSensitiveRoute(pathname: string): boolean {
-  return (
-    pathname === "/rekam-medis" ||
-    pathname.startsWith("/rekam-medis/") ||
-    pathname === "/login" ||
-    pathname.startsWith("/login/")
+  return SENSITIVE_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
 }
 

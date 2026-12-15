@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Klinik Metro Medika",
     short_name: "Metro Medika",
     description:
-      "Informasi klinik, jadwal dokter, FAQ, dan rekam medis Klinik Metro Medika.",
+      "Informasi klinik, jadwal dokter, FAQ, dan pendaftaran kunjungan Klinik Metro Medika.",
     start_url: "/",
     display: "standalone",
     background_color: "#f8fafc",

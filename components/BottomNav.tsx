@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarIcon,
+  ClipboardPlusIcon,
   DocumentIcon,
   HomeIcon,
-  QuestionMarkIcon,
+  PersonIcon,
 } from "@/components/icons";
 
 type NavIcon = (props: { className?: string }) => React.ReactNode;
@@ -15,45 +16,31 @@ interface NavItem {
   label: string;
   href: string;
   icon: NavIcon;
-  isActive: (pathname: string) => boolean;
   prefetch?: false;
+}
+
+// Gambar 4.3. FAQ dan Layanan dibuka dari Akses Cepat di Beranda.
+// Daftar/Status/Akun tanpa prefetch: chunk-nya memuat firebase/auth, yang
+// tidak perlu diunduh di setiap halaman publik. Kalau belum masuk,
+// RequireAuth mengalihkan ke /login.
+const ITEMS: NavItem[] = [
+  { label: "Beranda", href: "/", icon: HomeIcon },
+  { label: "Jadwal", href: "/jadwal", icon: CalendarIcon },
+  { label: "Daftar", href: "/daftar", icon: ClipboardPlusIcon, prefetch: false },
+  { label: "Status", href: "/status", icon: DocumentIcon, prefetch: false },
+  { label: "Akun", href: "/akun", icon: PersonIcon, prefetch: false },
+];
+
+// Layanan dan FAQ dibuka dari Beranda, jadi Beranda tetap aktif (Gambar 4.4).
+function isActive(href: string, pathname: string): boolean {
+  if (href !== "/") return pathname.startsWith(href);
+  return (
+    pathname === "/" || pathname.startsWith("/layanan") || pathname.startsWith("/faq")
+  );
 }
 
 export function BottomNav() {
   const pathname = usePathname();
-
-  const items: NavItem[] = [
-    {
-      label: "Beranda",
-      href: "/",
-      icon: HomeIcon,
-      isActive: (p) => p === "/",
-    },
-    {
-      label: "Jadwal",
-      href: "/jadwal",
-      icon: CalendarIcon,
-      isActive: (p) => p.startsWith("/jadwal"),
-    },
-    {
-      label: "Rekam Medis",
-      // Selalu ke /rekam-medis: RequireAuth mengalihkan ke /login kalau belum
-      // masuk, jadi navigasi tidak perlu memuat firebase/auth di semua
-      // halaman. Item tetap aktif di /login karena itu gerbangnya.
-      href: "/rekam-medis",
-      // Prefetch menjalankan chunk halaman itu, yang memuat firebase/auth di
-      // setiap halaman publik. Cukup unduh saat diketuk.
-      prefetch: false,
-      icon: DocumentIcon,
-      isActive: (p) => p.startsWith("/rekam-medis") || p.startsWith("/login"),
-    },
-    {
-      label: "FAQ",
-      href: "/faq",
-      icon: QuestionMarkIcon,
-      isActive: (p) => p.startsWith("/faq"),
-    },
-  ];
 
   return (
     <nav
@@ -61,8 +48,8 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-foreground/10 bg-white pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto flex max-w-lg items-stretch justify-around">
-        {items.map((item) => {
-          const active = item.isActive(pathname);
+        {ITEMS.map((item) => {
+          const active = isActive(item.href, pathname);
           const Icon = item.icon;
           return (
             <li key={item.label} className="flex-1">

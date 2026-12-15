@@ -9,10 +9,12 @@ import {
 } from "firebase/auth";
 import { auth } from "@/lib/auth";
 import { normalizeIndonesianPhone } from "@/lib/phone";
+import { safeNextPath } from "@/lib/redirect";
+import { ambilNamaPasien, simpanNamaPasien } from "@/lib/profil";
 import { AuthProvider, useAuth } from "@/components/AuthProvider";
 
-type Step = "phone" | "otp";
-type ActionStatus = "idle" | "sending" | "verifying";
+type Step = "phone" | "otp" | "nama" | "gagal";
+type ActionStatus = "idle" | "sending" | "verifying" | "saving";
 
 const OTP_SEND_TIMEOUT_MS = 20000;
 
@@ -65,6 +67,12 @@ function mapAuthError(error: unknown): string {
   }
 }
 
+// Dibaca saat dipakai, bukan lewat useSearchParams: hook itu memaksa halaman
+// statis ini dibungkus Suspense.
+function nextPath(): string {
+  return safeNextPath(new URLSearchParams(window.location.search).get("next"));
+}
+
 export default function LoginPage() {
   return (
     <AuthProvider>
@@ -80,6 +88,7 @@ function LoginContent() {
   const [step, setStep] = useState<Step>("phone");
   const [phoneInput, setPhoneInput] = useState("");
   const [otpInput, setOtpInput] = useState("");
+  const [namaInput, setNamaInput] = useState("");
   const [actionStatus, setActionStatus] = useState<ActionStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
@@ -97,13 +106,6 @@ function LoginContent() {
       recaptchaVerifierRef.current = null;
     };
   }, []);
-
-  // Sudah login (mis. buka /login lagi lewat back button) → tidak perlu ulang OTP.
-  useEffect(() => {
-    if (authStatus === "authenticated") {
-      router.replace("/rekam-medis");
-    }
-  }, [authStatus, router]);
 
   const resetRecaptcha = useCallback(() => {
     recaptchaVerifierRef.current?.clear();
@@ -174,6 +176,49 @@ function LoginContent() {
     }
   }, [confirmedPhone, sendOtp]);
 
+  // Sesudah OTP benar: sesi sudah aktif. Pasien baru (belum punya nama di
+  // users/{nomor}) diminta isi nama lengkap dulu (FR-06.2).
+  const cekProfil = useCallback(async () => {
+    setActionStatus("verifying");
+    try {
+      const user = auth.currentUser;
+      const token = user ? await user.getIdToken() : null;
+      if (!token) {
+        setErrorMessage("Sesi tidak valid. Silakan masuk ulang.");
+        setStep("gagal");
+        return;
+      }
+      const hasil = await ambilNamaPasien(token);
+      if (!mountedRef.current) return;
+      if (!hasil.ok) {
+        setErrorMessage(hasil.pesan);
+        setStep("gagal");
+      } else if (hasil.nama) {
+        router.replace(nextPath());
+      } else {
+        setStep("nama");
+      }
+    } catch (error) {
+      if (!mountedRef.current) return;
+      console.error("Gagal memuat profil:", error);
+      setErrorMessage(
+        "Gagal memuat profil. Periksa koneksi internet lalu coba lagi."
+      );
+      setStep("gagal");
+    } finally {
+      if (mountedRef.current) setActionStatus("idle");
+    }
+  }, [router]);
+
+  // Sudah login (buka /login lewat back button, atau reload di tengah isian
+  // nama) → tidak perlu OTP ulang; cek profil langsung. Reload saat langkah
+  // nama juga tetap ditanya, jadi nama pasien tidak terlewat (FR-06.2).
+  useEffect(() => {
+    if (authStatus === "authenticated" && step === "phone") {
+      void cekProfil();
+    }
+  }, [authStatus, step, cekProfil]);
+
   const handleVerifyOtp = useCallback(
     async (event: FormEvent) => {
       event.preventDefault();
@@ -193,18 +238,58 @@ function LoginContent() {
       setActionStatus("verifying");
       try {
         await confirmationResultRef.current.confirm(code);
-        if (!mountedRef.current) return;
-        // onAuthStateChanged di AuthProvider akan set status "authenticated";
-        // redirect eksplisit di sini supaya user tidak menunggu event async itu.
-        router.replace("/rekam-medis");
       } catch (error) {
         if (!mountedRef.current) return;
         console.error("Verifikasi OTP gagal:", error);
         setErrorMessage(mapAuthError(error));
         setActionStatus("idle");
+        return;
+      }
+      if (!mountedRef.current) return;
+      // Kode sudah terpakai; sisa alur (nama / redirect) diurus cekProfil.
+      await cekProfil();
+    },
+    [otpInput, cekProfil]
+  );
+
+  const handleSaveName = useCallback(
+    async (event: FormEvent) => {
+      event.preventDefault();
+      setErrorMessage(null);
+
+      const nama = namaInput.trim();
+      if (!nama) {
+        setErrorMessage("Nama lengkap wajib diisi.");
+        return;
+      }
+
+      setActionStatus("saving");
+      try {
+        const user = auth.currentUser;
+        const token = user ? await user.getIdToken() : null;
+        if (!token) {
+          setErrorMessage("Sesi tidak valid. Silakan masuk ulang.");
+          setStep("gagal");
+          return;
+        }
+        const hasil = await simpanNamaPasien(token, nama);
+        if (!mountedRef.current) return;
+        if (!hasil.ok) {
+          setErrorMessage(hasil.pesan);
+          return;
+        }
+        router.replace(nextPath());
+      } catch (error) {
+        if (!mountedRef.current) return;
+        console.error("Gagal menyimpan nama:", error);
+        setErrorMessage(
+          "Gagal menyimpan nama. Periksa koneksi internet lalu coba lagi."
+        );
+      } finally {
+        if (mountedRef.current) setActionStatus("idle");
       }
     },
-    [otpInput, router]
+    [namaInput, router]
   );
 
   const handleGantiNomor = useCallback(() => {
@@ -220,10 +305,11 @@ function LoginContent() {
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 py-6 sm:max-w-lg sm:px-6">
       <header>
         <h1 className="font-heading text-2xl font-bold text-primary">
-          Masuk ke Rekam Medis
+          Masuk
         </h1>
         <p className="mt-1 text-sm text-foreground/60">
-          Verifikasi nomor HP Anda untuk melihat riwayat kunjungan.
+          Verifikasi nomor HP Anda untuk mendaftar kunjungan dan melihat status
+          pendaftaran.
         </p>
       </header>
 
@@ -339,6 +425,66 @@ function LoginContent() {
             </button>
           </div>
         </form>
+      )}
+
+      {step === "nama" && (
+        <form
+          onSubmit={handleSaveName}
+          className="flex flex-col gap-4 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
+        >
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="nama" className="text-sm font-medium text-foreground">
+              Nama Lengkap
+            </label>
+            <p className="text-xs text-foreground/60">
+              Nomor {auth.currentUser?.phoneNumber ?? "HP"} sudah terverifikasi.
+              Isi nama lengkap untuk pendaftaran kunjungan.
+            </p>
+            <input
+              id="nama"
+              type="text"
+              autoComplete="name"
+              maxLength={100}
+              placeholder="Nama sesuai KTP"
+              value={namaInput}
+              onChange={(e) => setNamaInput(e.target.value)}
+              disabled={actionStatus !== "idle"}
+              className="rounded-xl border border-foreground/50 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
+            />
+          </div>
+
+          {errorMessage && (
+            <p role="alert" className="text-sm text-red-600">
+              {errorMessage}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={actionStatus !== "idle"}
+            className="rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          >
+            {actionStatus === "saving" ? "Menyimpan..." : "Simpan & Lanjutkan"}
+          </button>
+        </form>
+      )}
+
+      {step === "gagal" && (
+        <div className="flex flex-col gap-4 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm">
+          {errorMessage && (
+            <p role="alert" className="text-sm text-red-600">
+              {errorMessage}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => void cekProfil()}
+            disabled={actionStatus !== "idle"}
+            className="rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          >
+            {actionStatus === "verifying" ? "Memuat..." : "Coba lagi"}
+          </button>
+        </div>
       )}
 
       {/* Container reCAPTCHA (invisible) — jangan diubah jadi display:none,

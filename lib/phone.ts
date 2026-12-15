@@ -2,7 +2,11 @@
 // mengetik format lokal (08xx) — normalisasi & validasi di sini supaya
 // nomor yang jelas-jelas salah tidak sampai memicu pengiriman OTP.
 export function normalizeIndonesianPhone(input: string): string | null {
-  const digitsOnly = input.trim().replace(/[^\d+]/g, "");
+  const trimmed = input.trim();
+  // FR-06.1: huruf/karakter asing berarti nomor salah ketik → tolak, jangan
+  // dibuang diam-diam (dulu "08123456789a0" lolos jadi nomor lain).
+  if (/[^\d\s()+.-]/.test(trimmed)) return null;
+  const digitsOnly = trimmed.replace(/[^\d+]/g, "");
 
   let national: string;
   if (digitsOnly.startsWith("+62")) {

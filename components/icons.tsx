@@ -244,6 +244,27 @@ export function DocumentIcon({ className = "h-4 w-4 shrink-0" }: { className?: s
   );
 }
 
+export function ClipboardPlusIcon({ className = "h-4 w-4 shrink-0" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"
+      />
+      <rect x="9" y="2.5" width="6" height="3.5" rx="1" strokeLinecap="round" strokeLinejoin="round" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 10.5v6M9 13.5h6" />
+    </svg>
+  );
+}
+
 export function WhatsAppIcon({ className = "h-4 w-4 shrink-0" }: { className?: string }) {
   return (
     <svg

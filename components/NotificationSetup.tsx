@@ -134,7 +134,8 @@ export function NotificationSetup() {
         Notifikasi
       </h2>
       <p className="mt-1 text-sm text-foreground/60">
-        Aktifkan notifikasi untuk menerima pengingat dari klinik.
+        Aktifkan notifikasi untuk menerima kabar saat status pendaftaran Anda
+        berubah.
       </p>
 
       {state.kind === "enabled" ? (

@@ -16,10 +16,9 @@ const AuthContext = createContext<AuthContextValue>({
   status: "loading",
 });
 
-// Sumber kebenaran sesi pasien untuk F3 (login OTP) dan F4 (gerbang rekam
-// medis). Hanya dipasang di /login dan /rekam-medis, supaya firebase/auth
-// tidak ikut dimuat di halaman publik. Sesi disimpan di sessionStorage
-// (lihat lib/auth.ts): bertahan lintas reload, hilang saat tab/app ditutup.
+// Sumber kebenaran sesi pasien (FR-06). Hanya dipasang di /login dan halaman
+// sesi (Daftar/Status/Akun), supaya firebase/auth tidak ikut dimuat di
+// halaman publik. Penyimpanan sesi: lihat lib/auth.ts.
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");

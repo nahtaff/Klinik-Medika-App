@@ -8,9 +8,9 @@ interface LoadState<T> {
 }
 
 // Pola ambil-sekali untuk data yang hanya bisa dibaca di browser karena butuh
-// sesi pasien (rekam medis): loading/success/empty/error plus retry. `load`
-// harus stabil (useCallback) dan mengembalikan null untuk "data kosong".
-// Sengaja tanpa cache: data kesehatan pribadi tidak disimpan di perangkat.
+// sesi (pendaftaran pasien, data admin): loading/success/empty/error plus
+// retry. `load` harus stabil (useCallback) dan mengembalikan null untuk
+// "data kosong". Sengaja tanpa cache: data pribadi tidak disimpan di perangkat.
 export function useLoad<T>(load: () => Promise<T | null>) {
   const [state, setState] = useState<LoadState<T>>({
     status: "loading",

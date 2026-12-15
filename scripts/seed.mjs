@@ -52,15 +52,6 @@ async function seedContactInfo() {
       sabtu: "08:00 - 17:00",
       minggu: "Tutup",
     },
-    // Profil layanan klinik (tanpa tarif/harga).
-    layanan: [
-      "Konsultasi Dokter Umum",
-      "Pemeriksaan Kesehatan Umum",
-      "Surat Keterangan Sehat",
-      "Pemeriksaan Tekanan Darah",
-      "Pengobatan Penyakit Ringan",
-      "Vaksinasi & Imunisasi",
-    ],
   });
   console.log("✓ contact_info seeded");
 }
@@ -76,17 +67,43 @@ async function seedDoctor() {
       jam_mulai: "08:00",
       jam_selesai: "17:00",
     })),
+    tanggal_berhalangan: [],
   });
   console.log("✓ doctors seeded");
+}
+
+// Data uji layanan (tanpa tarif). Satu nonaktif untuk menguji FR-02.
+async function seedServices() {
+  const services = [
+    ["Konsultasi Dokter Umum", "Pemeriksaan dan konsultasi keluhan kesehatan umum dengan dokter.", "Bawa kartu identitas dan obat yang sedang dikonsumsi, bila ada."],
+    ["Pemeriksaan Kesehatan Umum", "Pemeriksaan fisik dasar untuk mengetahui kondisi kesehatan secara umum.", ""],
+    ["Surat Keterangan Sehat", "Pembuatan surat keterangan sehat untuk keperluan sekolah, kerja, atau lainnya.", "Bawa kartu identitas."],
+    ["Pemeriksaan Tekanan Darah", "Pengukuran tekanan darah.", ""],
+    ["Pengobatan Penyakit Ringan", "Penanganan penyakit ringan seperti demam, batuk, dan pilek.", ""],
+    ["Vaksinasi & Imunisasi", "Layanan vaksinasi dan imunisasi.", "Sementara tidak tersedia."],
+  ];
+
+  const batch = db.batch();
+  services.forEach(([nama, deskripsi, keterangan], i) => {
+    batch.set(db.collection("services").doc(`layanan-${i + 1}`), {
+      nama,
+      deskripsi,
+      keterangan,
+      aktif: i < services.length - 1,
+      urutan: i + 1,
+    });
+  });
+  await batch.commit();
+  console.log(`✓ services seeded (${services.length} dokumen)`);
 }
 
 async function seedFaq() {
   const faqs = [
     {
-      pertanyaan: "Bagaimana cara membuat janji temu dengan dokter?",
+      pertanyaan: "Bagaimana cara mendaftar kunjungan?",
       jawaban:
-        "Janji temu dilakukan melalui WhatsApp. Tekan tombol WhatsApp di aplikasi untuk menghubungi klinik langsung.",
-      kategori: "Janji Temu",
+        "Buka menu Daftar, masuk dengan nomor HP dan kode OTP, lalu pilih dokter, tanggal, dan isi keluhan singkat. Pendaftaran akan dikonfirmasi admin klinik, dan statusnya bisa dilihat di menu Status.",
+      kategori: "Pendaftaran",
       urutan: 1,
     },
     {
@@ -95,13 +112,6 @@ async function seedFaq() {
         "Klinik buka Senin-Sabtu pukul 08.00-17.00 WIB, tutup pada hari Minggu.",
       kategori: "Layanan",
       urutan: 2,
-    },
-    {
-      pertanyaan: "Bagaimana cara melihat rekam medis saya?",
-      jawaban:
-        "Verifikasi nomor HP Anda melalui OTP pada halaman Rekam Medis untuk melihat riwayat kunjungan Anda.",
-      kategori: "Rekam Medis",
-      urutan: 3,
     },
     {
       pertanyaan: "Apakah klinik menerima BPJS?",
@@ -125,14 +135,15 @@ async function seedFaq() {
     batch.set(ref, faq);
   });
   await batch.commit();
-  console.log("✓ config_faq seeded (5 dokumen)");
+  console.log(`✓ config_faq seeded (${faqs.length} dokumen)`);
 }
 
 async function main() {
   await seedContactInfo();
   await seedDoctor();
+  await seedServices();
   await seedFaq();
-  console.log("\nSeed selesai. medical_records sengaja tidak diisi.");
+  console.log("\nSeed selesai.");
   process.exit(0);
 }
 

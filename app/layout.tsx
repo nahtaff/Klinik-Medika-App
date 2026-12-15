@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { loadContactInfo } from "@/lib/firestore";
-import FloatingWhatsAppButton from "@/components/FloatingWhatsAppButton";
-import { BottomNav } from "@/components/BottomNav";
-import { TopBar } from "@/components/TopBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 const inter = Inter({
@@ -21,7 +17,7 @@ export const metadata: Metadata = {
   applicationName: "Klinik Metro Medika",
   title: "Klinik Metro Medika",
   description:
-    "Informasi klinik, jadwal dokter, dan rekam medis Klinik Metro Medika.",
+    "Informasi klinik, jadwal dokter, dan pendaftaran kunjungan Klinik Metro Medika.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -47,23 +43,16 @@ export const viewport: Viewport = {
 // setelah data diubah di Console masih melihat versi lama, berikutnya yang baru.
 export const revalidate = 60;
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // Tombol WhatsApp hanya pelengkap: kalau gagal dimuat, sembunyikan saja.
-  const contact = await loadContactInfo().catch((error) => {
-    console.error("Gagal memuat nomor WhatsApp:", error);
-    return null;
-  });
-
+// Bingkai halaman (TopBar, navigasi, tombol WA) ada di app/(pasien)/layout.tsx;
+// panel admin punya bingkainya sendiri.
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
       className={`${inter.variable} ${plusJakartaSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
-        <TopBar />
-        <div className="flex flex-1 flex-col pb-32">{children}</div>
-        <FloatingWhatsAppButton nomorWhatsapp={contact?.nomor_whatsapp} />
-        <BottomNav />
+        {children}
         <ServiceWorkerRegister />
       </body>
     </html>
