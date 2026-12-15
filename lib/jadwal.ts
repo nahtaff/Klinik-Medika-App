@@ -1,4 +1,10 @@
-import { hariKey, normalizeHari, tanggalWib, type Hari } from "@/lib/hari";
+import {
+  HARI_LABEL,
+  hariKey,
+  normalizeHari,
+  tanggalWib,
+  type Hari,
+} from "@/lib/hari";
 
 export interface JadwalEntry {
   hari?: string;
@@ -60,6 +66,45 @@ export function validasiTanggalPraktik(
     return { ok: false, pesan: "Dokter berhalangan pada tanggal itu." };
   }
   return { ok: true };
+}
+
+// FR-11: jadwal diketik admin lewat panel, jadi bentuknya divalidasi di server
+// sebelum disimpan. Hasilnya entri rapi {hari, jam_mulai, jam_selesai} dengan
+// nama hari berhuruf kapital seperti data lama di Console.
+const JAM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function validasiJadwalPraktik(
+  entries: JadwalEntry[] | undefined
+): { ok: true; jadwal: Required<JadwalEntry>[] } | { ok: false; pesan: string } {
+  const jadwal: Required<JadwalEntry>[] = [];
+  for (const [index, entry] of (entries ?? []).entries()) {
+    const nomor = index + 1;
+    const hari = normalizeHari(entry?.hari ?? "");
+    const jam_mulai = entry?.jam_mulai?.trim() ?? "";
+    const jam_selesai = entry?.jam_selesai?.trim() ?? "";
+
+    if (!hari) {
+      return { ok: false, pesan: `Jadwal ke-${nomor}: pilih hari praktik.` };
+    }
+    if (!JAM.test(jam_mulai) || !JAM.test(jam_selesai)) {
+      return {
+        ok: false,
+        pesan: `Jadwal ke-${nomor}: jam harus format HH:MM (00:00–23:59).`,
+      };
+    }
+    if (jam_selesai <= jam_mulai) {
+      return {
+        ok: false,
+        pesan: `Jadwal ke-${nomor}: jam selesai harus setelah jam mulai.`,
+      };
+    }
+    jadwal.push({
+      hari: HARI_LABEL[hari],
+      jam_mulai,
+      jam_selesai,
+    });
+  }
+  return { ok: true, jadwal };
 }
 
 // FR-03: status tiap tanggal mulai `mulai` (WIB). Hari tanpa jadwal praktik =

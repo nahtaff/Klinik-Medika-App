@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { groupJadwalByHari, kalenderPraktik, validasiTanggalPraktik } from "./jadwal";
+import {
+  groupJadwalByHari,
+  kalenderPraktik,
+  validasiJadwalPraktik,
+  validasiTanggalPraktik,
+} from "./jadwal";
 import { labelTanggal } from "./hari";
 
 describe("groupJadwalByHari", () => {
@@ -106,5 +111,39 @@ describe("validasiTanggalPraktik", () => {
     expect(validasiTanggalPraktik(kalender, "2027-01-05")).toMatchObject({
       ok: false,
     });
+  });
+});
+
+describe("validasiJadwalPraktik", () => {
+  it("merapikan nama hari dan menerima jadwal kosong", () => {
+    expect(
+      validasiJadwalPraktik([
+        { hari: "jum'at", jam_mulai: "08:00", jam_selesai: "11:00" },
+      ])
+    ).toEqual({
+      ok: true,
+      jadwal: [{ hari: "Jumat", jam_mulai: "08:00", jam_selesai: "11:00" }],
+    });
+    expect(validasiJadwalPraktik([])).toEqual({ ok: true, jadwal: [] });
+  });
+
+  it("menolak jam selesai yang tidak setelah jam mulai", () => {
+    const hasil = validasiJadwalPraktik([
+      { hari: "Senin", jam_mulai: "12:00", jam_selesai: "12:00" },
+    ]);
+    expect(hasil).toMatchObject({ ok: false });
+  });
+
+  it("menolak hari atau format jam yang salah", () => {
+    expect(
+      validasiJadwalPraktik([
+        { hari: "Libur", jam_mulai: "08:00", jam_selesai: "12:00" },
+      ])
+    ).toMatchObject({ ok: false });
+    expect(
+      validasiJadwalPraktik([
+        { hari: "Senin", jam_mulai: "8:00", jam_selesai: "24:00" },
+      ])
+    ).toMatchObject({ ok: false });
   });
 });

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { hariIniKey, mapByHari, normalizeHari, statusHariIni } from "./hari";
+import {
+  hariIniKey,
+  mapByHari,
+  normalizeHari,
+  statusHariIni,
+  tanggalIsoValid,
+} from "./hari";
 
 describe("normalizeHari", () => {
   it("menerima nama hari dengan huruf besar dan spasi", () => {
@@ -81,5 +87,15 @@ describe("statusHariIni", () => {
   it("tidak menebak status kalau jam operasional belum diisi", () => {
     expect(statusHariIni(undefined)).toBeNull();
     expect(statusHariIni({})).toBeNull();
+  });
+});
+
+describe("tanggalIsoValid", () => {
+  it("hanya menerima tanggal YYYY-MM-DD yang benar-benar ada", () => {
+    expect(tanggalIsoValid("2026-12-17")).toBe(true);
+    expect(tanggalIsoValid("2028-02-29")).toBe(true);
+    expect(tanggalIsoValid("2026-02-31")).toBe(false);
+    expect(tanggalIsoValid("17-12-2026")).toBe(false);
+    expect(tanggalIsoValid("")).toBe(false);
   });
 });

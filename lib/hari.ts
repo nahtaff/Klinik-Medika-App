@@ -87,6 +87,16 @@ export function labelTanggal(tanggal: string): string {
   return LABEL_TANGGAL.format(new Date(`${tanggal}T00:00:00+07:00`));
 }
 
+// Validasi "YYYY-MM-DD" yang benar-benar ada (bukan 2026-02-31). Dipakai
+// penandaan tanggal berhalangan dari panel admin (FR-11).
+export function tanggalIsoValid(tanggal: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return false;
+  const date = new Date(`${tanggal}T00:00:00Z`);
+  return (
+    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === tanggal
+  );
+}
+
 // Jawaban pertama yang dicari pasien di Beranda: "hari ini buka jam berapa?".
 // null kalau jam operasional belum diisi, supaya tidak salah bilang "tutup".
 export function statusHariIni(

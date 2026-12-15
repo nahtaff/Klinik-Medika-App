@@ -15,13 +15,10 @@ interface NavItem {
   label: string;
   href: string;
   icon: NavIcon;
-  // Jadwal, Layanan, Rekam Medis menyusul di Tahap 6; sengaja bukan tautan
-  // supaya tidak 404 saat diuji.
-  siap?: boolean;
 }
 
 const ITEMS: NavItem[] = [
-  { label: "Pendaftaran", href: "/admin", icon: ClipboardPlusIcon, siap: true },
+  { label: "Pendaftaran", href: "/admin", icon: ClipboardPlusIcon },
   { label: "Jadwal", href: "/admin/jadwal", icon: CalendarIcon },
   { label: "Layanan", href: "/admin/layanan", icon: StethoscopeIcon },
   { label: "Rekam Medis", href: "/admin/rekam-medis", icon: DocumentIcon },
@@ -42,22 +39,7 @@ export function AdminNav() {
       <ul className="mx-auto flex max-w-lg items-stretch justify-around md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
         {ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = item.siap && pathname === item.href;
-
-          if (!item.siap) {
-            return (
-              <li key={item.label} className="flex-1">
-                <span
-                  aria-disabled="true"
-                  title="Belum tersedia"
-                  className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-foreground/25"
-                >
-                  <Icon className="h-6 w-6" />
-                  {item.label}
-                </span>
-              </li>
-            );
-          }
+          const active = pathname === item.href;
 
           return (
             <li key={item.label} className="flex-1">

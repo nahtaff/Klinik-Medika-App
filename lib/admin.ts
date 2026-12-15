@@ -3,13 +3,9 @@
 // Panel admin (FR-09, FR-10). Server Action bisa dipanggil langsung lewat POST,
 // jadi setiap aksi memverifikasi ID token LALU memastikan
 // users/{uid}.peran == "admin" — bukan hanya mengandalkan UI.
-import { getAuth } from "firebase-admin/auth";
-import {
-  FieldValue,
-  getFirestore,
-  type Transaction,
-} from "firebase-admin/firestore";
+import { FieldValue, getFirestore, type Transaction } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebase-admin";
+import { PESAN_SESI_ADMIN, adminDariToken } from "@/lib/server-auth";
 import { normalizeIndonesianPhone } from "@/lib/phone";
 import {
   groupJadwalByHari,
@@ -22,23 +18,7 @@ export type HasilAksi =
   | { ok: true; nomorAntrean?: number }
   | { ok: false; pesan: string };
 
-const PESAN_SESI_ADMIN = "Sesi admin tidak valid. Silakan masuk ulang.";
 const STATUS_AKTIF = new Set(["menunggu", "dikonfirmasi"]);
-
-// null = token tidak sah atau akunnya bukan admin.
-async function adminDariToken(idToken: string): Promise<string | null> {
-  if (!idToken) return null;
-  try {
-    const token = await getAuth(adminApp()).verifyIdToken(idToken);
-    const snap = await getFirestore(adminApp())
-      .collection("users")
-      .doc(token.uid)
-      .get();
-    return snap.data()?.peran === "admin" ? token.uid : null;
-  } catch {
-    return null;
-  }
-}
 
 // K4: nomor antrean = nomor terbesar untuk dokter + tanggal itu + 1, dibaca di
 // dalam transaksi supaya dua konfirmasi bersamaan tidak mendapat nomor sama.
