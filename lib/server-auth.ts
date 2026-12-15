@@ -16,7 +16,8 @@ export async function nomorDariToken(
   try {
     const token = await getAuth(adminApp()).verifyIdToken(idToken);
     return token.phone_number ?? null;
-  } catch {
+  } catch (error) {
+    catatGagal(error);
     return null;
   }
 }
@@ -32,7 +33,17 @@ export async function adminDariToken(idToken: string): Promise<string | null> {
       .doc(token.uid)
       .get();
     return snap.data()?.peran === "admin" ? token.uid : null;
-  } catch {
+  } catch (error) {
+    catatGagal(error);
     return null;
   }
+}
+
+// Penyebab "Sesi tidak valid" ke log server (Vercel → Logs): token kedaluwarsa
+// (auth/id-token-expired), env FIREBASE_SERVICE_ACCOUNT tidak ada (ENOENT) atau
+// rusak (SyntaxError, app/invalid-credential). Hanya kode/nama error, bukan
+// pesannya: pesan JSON.parse bisa memuat potongan kunci service account.
+function catatGagal(error: unknown) {
+  const e = error as { code?: string; name?: string };
+  console.error("Verifikasi token gagal:", e?.code ?? e?.name ?? "unknown");
 }
