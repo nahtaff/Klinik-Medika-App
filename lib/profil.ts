@@ -51,3 +51,24 @@ export async function simpanNamaPasien(
   }
   return { ok: true, nama };
 }
+
+// FR-08: token FCM perangkat ini, supaya server bisa mengirim notifikasi saat
+// status pendaftaran berubah. arrayUnion: token yang sama tidak dobel.
+// ponytail: token lama tidak pernah dibersihkan (Keluar / kedaluwarsa); cukup
+// untuk demo, tambahkan arrayRemove bila perangkat dipakai bergantian.
+export async function simpanTokenNotifikasi(
+  idToken: string,
+  token: string
+): Promise<{ ok: true } | { ok: false; pesan: string }> {
+  const nomor = await nomorDariToken(idToken);
+  if (!nomor) return { ok: false, pesan: PESAN_SESI };
+  if (typeof token !== "string" || !token || token.length > 1000) {
+    return { ok: false, pesan: "Token notifikasi tidak valid." };
+  }
+
+  await getFirestore(adminApp())
+    .collection("users")
+    .doc(nomor)
+    .update({ fcm_tokens: FieldValue.arrayUnion(token) });
+  return { ok: true };
+}

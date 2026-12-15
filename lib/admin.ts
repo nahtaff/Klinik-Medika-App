@@ -3,10 +3,14 @@
 // Panel admin (FR-09, FR-10). Server Action bisa dipanggil langsung lewat POST,
 // jadi setiap aksi memverifikasi ID token LALU memastikan
 // users/{uid}.peran == "admin" — bukan hanya mengandalkan UI.
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { FieldValue, getFirestore, type Transaction } from "firebase-admin/firestore";
+import { getMessaging } from "firebase-admin/messaging";
 import { adminApp } from "@/lib/firebase-admin";
 import { PESAN_SESI_ADMIN, adminDariToken } from "@/lib/server-auth";
 import { normalizeIndonesianPhone } from "@/lib/phone";
+import { labelTanggal } from "@/lib/hari";
 import {
   groupJadwalByHari,
   kalenderPraktik,
@@ -19,6 +23,44 @@ export type HasilAksi =
   | { ok: false; pesan: string };
 
 const STATUS_AKTIF = new Set(["menunggu", "dikonfirmasi"]);
+
+type Kabar = { nomor: unknown; judul: string; isi: string };
+
+// FR-08: notifikasi push ke perangkat pasien saat status berubah. Dikirim
+// lewat after(), setelah respons ke admin selesai, jadi tombol admin tidak
+// ikut menunggu FCM. Pelengkap saja: pasien tanpa token atau gagal kirim
+// cukup dicatat di log server, aksi admin tetap tersimpan.
+async function kabariPasien({ nomor, judul, isi }: Kabar) {
+  if (typeof nomor !== "string" || !nomor) return;
+  // fcmOptions.link wajib HTTPS: di localhost notifikasi tetap terkirim,
+  // hanya tanpa tautan ke halaman Status.
+  const origin = (await headers()).get("origin");
+  const link = origin?.startsWith("https://") ? `${origin}/status` : null;
+
+  after(async () => {
+    try {
+      const snap = await getFirestore(adminApp())
+        .collection("users")
+        .doc(nomor)
+        .get();
+      const tokens = snap.data()?.fcm_tokens;
+      if (!Array.isArray(tokens) || tokens.length === 0) return;
+      const hasil = await getMessaging(adminApp()).sendEachForMulticast({
+        tokens,
+        notification: { title: judul, body: isi },
+        ...(link && { webpush: { fcmOptions: { link } } }),
+      });
+      if (hasil.failureCount > 0) {
+        console.error(
+          "Sebagian notifikasi gagal:",
+          hasil.responses.map((r) => r.error?.code).filter(Boolean)
+        );
+      }
+    } catch (error) {
+      console.error("Gagal mengirim notifikasi:", error);
+    }
+  });
+}
 
 // K4: nomor antrean = nomor terbesar untuk dokter + tanggal itu + 1, dibaca di
 // dalam transaksi supaya dua konfirmasi bersamaan tidak mendapat nomor sama.
@@ -52,6 +94,8 @@ export async function konfirmasiPendaftaran(
   const db = getFirestore(adminApp());
   const ref = db.collection("registrations").doc(id);
   let hasil: HasilAksi = { ok: false, pesan: "Gagal mengonfirmasi." };
+  // `as`: diisi di dalam callback transaksi, jangan dipersempit TS ke null.
+  let kabar = null as Kabar | null;
 
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -71,8 +115,14 @@ export async function konfirmasiPendaftaran(
       updated_at: FieldValue.serverTimestamp(),
     });
     hasil = { ok: true, nomorAntrean: nomor };
+    kabar = {
+      nomor: data.nomor_telepon,
+      judul: "Pendaftaran dikonfirmasi",
+      isi: `Nomor antrean ${String(nomor).padStart(2, "0")} untuk ${labelTanggal(data.tanggal)}.`,
+    };
   });
 
+  if (kabar) await kabariPasien(kabar);
   return hasil;
 }
 
@@ -93,6 +143,7 @@ export async function tolakPendaftaran(
   const db = getFirestore(adminApp());
   const ref = db.collection("registrations").doc(id);
   let hasil: HasilAksi = { ok: false, pesan: "Gagal menolak pendaftaran." };
+  let kabar = null as Kabar | null;
 
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -110,8 +161,14 @@ export async function tolakPendaftaran(
       updated_at: FieldValue.serverTimestamp(),
     });
     hasil = { ok: true };
+    kabar = {
+      nomor: snap.data()!.nomor_telepon,
+      judul: "Pendaftaran ditolak",
+      isi: `Alasan: ${alasan}`,
+    };
   });
 
+  if (kabar) await kabariPasien(kabar);
   return hasil;
 }
 
@@ -126,6 +183,7 @@ export async function selesaikanPendaftaran(
   const db = getFirestore(adminApp());
   const ref = db.collection("registrations").doc(id);
   let hasil: HasilAksi = { ok: false, pesan: "Gagal menyelesaikan." };
+  let kabar = null as Kabar | null;
 
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -145,8 +203,14 @@ export async function selesaikanPendaftaran(
       updated_at: FieldValue.serverTimestamp(),
     });
     hasil = { ok: true };
+    kabar = {
+      nomor: snap.data()!.nomor_telepon,
+      judul: "Kunjungan selesai",
+      isi: "Terima kasih telah berkunjung ke Klinik Metro Medika.",
+    };
   });
 
+  if (kabar) await kabariPasien(kabar);
   return hasil;
 }
 

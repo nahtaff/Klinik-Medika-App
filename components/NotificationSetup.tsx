@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
 import type { MessagingResult } from "@/lib/messaging";
 import { isIosBrowserTab, isStandaloneDisplay } from "@/lib/platform";
+import { simpanTokenNotifikasi } from "@/lib/profil";
 
 type UiState =
   | { kind: "idle" }
@@ -46,7 +48,7 @@ export function NotificationSetup() {
   const [state, setState] = useState<UiState>({ kind: "idle" });
   // tracked separately from `Notification.permission` because that is not
   // reactive: a visitor who grants mid-session via handleEnable() would never
-  // get a foreground listener if the effect below only read it on mount.
+  // get their token saved if the effect below only read it on mount.
   // `Notification` is undefined in iOS Safari tabs (only home-screen web
   // apps get it) and on the server, so check it rather than `window`.
   const [granted, setGranted] = useState(
@@ -63,48 +65,38 @@ export function NotificationSetup() {
     };
   }, []);
 
-  // FCM tidak otomatis menampilkan notifikasi saat app di foreground —
-  // jadi tampilkan sendiri di sini (background ditangani oleh SW FCM).
-  //
-  // `firebase/messaging` adalah SDK terberat dan tidak ada gunanya diunduh
-  // sebelum ada izin, jadi dimuat lewat dynamic import dan baru setelah
-  // permission granted (saat mount, atau setelah user menekan tombol).
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!granted) return;
+  const { user } = useAuth();
 
-    // Izin sudah ada (app dibuka ulang, atau kembali ke Beranda): tampilkan
-    // "aktif", bukan tombol yang seolah notifikasi belum pernah diaktifkan.
+  // FR-08: setiap halaman Akun dibuka dengan izin aktif, token FCM perangkat
+  // ini disimpan ke profil pasien (users/{+62…}.fcm_tokens) lewat server.
+  // Juga menangkap perangkat yang izinnya sudah diberikan sebelum token mulai
+  // disimpan. getToken memakai token yang sama selama masih berlaku.
+  useEffect(() => {
+    if (!granted || !user) return;
+
+    // Izin sudah ada (app dibuka ulang): tampilkan "aktif", bukan tombol yang
+    // seolah notifikasi belum pernah diaktifkan.
     // shortcut: dilihat dari izin browser, bukan dari token FCM; kalau
     // getToken pernah gagal, status tetap tampil aktif.
     setState((current) =>
       current.kind === "idle" ? { kind: "enabled" } : current
     );
 
-    let cancelled = false;
-    let unsubscribe: (() => void) | undefined;
-
     void (async () => {
-      const { onForegroundMessage } = await import("@/lib/messaging");
-      const unsub = await onForegroundMessage((payload) => {
-        const title = payload.notification?.title ?? "Klinik Metro Medika";
-        const body = payload.notification?.body ?? "";
-        if (Notification.permission === "granted") {
-          new Notification(title, { body, icon: "/icons/icon-192.png" });
-        }
-      });
-      if (cancelled) {
-        unsub();
-        return;
+      try {
+        const { requestMessagingToken } = await import("@/lib/messaging");
+        const result = await requestMessagingToken();
+        if (result.status !== "ok") return;
+        const hasil = await simpanTokenNotifikasi(
+          await user.getIdToken(),
+          result.token
+        );
+        if (!hasil.ok) console.error("Gagal menyimpan token:", hasil.pesan);
+      } catch (error) {
+        console.error("Gagal menyimpan token notifikasi:", error);
       }
-      unsubscribe = unsub;
     })();
-
-    return () => {
-      cancelled = true;
-      unsubscribe?.();
-    };
-  }, [granted]);
+  }, [granted, user]);
 
   const handleEnable = useCallback(async () => {
     setState({ kind: "loading" });
@@ -112,19 +104,12 @@ export function NotificationSetup() {
     const result = await requestMessagingToken();
     if (!mountedRef.current) return;
     setState(resultToState(result));
-    // The original code subscribed unconditionally, so subscribe whenever
-    // permission ends up granted — not only when the token request itself
-    // succeeded, since a previously-registered device can still be pushed to.
+    // Izin baru diberikan → efek di atas menyimpan token ke profil.
     if (
       typeof Notification !== "undefined" &&
       Notification.permission === "granted"
     ) {
       setGranted(true);
-    }
-    if (result.status === "ok") {
-      // Token dicetak agar bisa dipakai mengirim notifikasi uji dari
-      // Firebase Console (Cloud Messaging > Send test message).
-      console.log("FCM registration token:", result.token);
     }
   }, []);
 
@@ -158,4 +143,52 @@ export function NotificationSetup() {
       )}
     </section>
   );
+}
+
+// Scope bawaan SDK untuk /firebase-messaging-sw.js (lihat lib/messaging.ts).
+const FCM_SCOPE = "/firebase-cloud-messaging-push-scope";
+
+// FR-08: selama aplikasi terlihat, FCM tidak menampilkan notifikasi sistem;
+// pesannya diteruskan ke halaman yang terbuka. Komponen ini dipasang di layout
+// Daftar/Status/Akun supaya pasien yang sedang membuka Status tetap melihat
+// notifikasi. Tidak dipasang di halaman publik karena firebase/messaging berat.
+// Ditampilkan lewat registrasi SW milik FCM karena `new Notification()`
+// ditolak di Chrome Android.
+export function NotifikasiLatarDepan() {
+  useEffect(() => {
+    // iPhone di tab Safari (bukan dari Layar Utama): tidak ada notifikasi.
+    if (typeof Notification === "undefined") return;
+
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
+    (async () => {
+      const { onForegroundMessage } = await import("@/lib/messaging");
+      const unsub = await onForegroundMessage((payload) => {
+        if (Notification.permission !== "granted") return;
+        navigator.serviceWorker
+          .getRegistration(FCM_SCOPE)
+          .then((reg) =>
+            reg?.showNotification(
+              payload.notification?.title ?? "Klinik Metro Medika",
+              { body: payload.notification?.body, icon: "/icons/icon-192.png" }
+            )
+          )
+          .catch((error) =>
+            console.error("Gagal menampilkan notifikasi:", error)
+          );
+      });
+      if (cancelled) unsub();
+      else unsubscribe = unsub;
+    })().catch((error) =>
+      console.error("Gagal memasang notifikasi latar depan:", error)
+    );
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, []);
+
+  return null;
 }
