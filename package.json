@@ -29,5 +29,10 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.1"
+  },
+  "overrides": {
+    "jwks-rsa": {
+      "jose": "^5.10.0"
+    }
   }
 }
