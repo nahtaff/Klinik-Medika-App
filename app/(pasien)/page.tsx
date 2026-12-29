@@ -27,7 +27,9 @@ import {
 } from "@/components/icons";
 
 // FR-01: Beranda hanya ringkasan; daftar lengkap di /layanan.
+// Mulai lg kartunya sejajar dengan Jam Operasional yang tinggi, jadi muat 6.
 const RINGKASAN_LAYANAN = 4;
+const RINGKASAN_LAYANAN_LG = 6;
 
 // Gambar 4.3. Daftar tanpa prefetch: chunk-nya memuat firebase/auth.
 const AKSES_CEPAT = [
@@ -54,12 +56,12 @@ export default async function Home() {
     : "Informasi Klinik";
 
   // Lebar konten (NFR-02): mobile <640px tetap ramping seperti semula
-  // (max-w-md / sm:max-w-lg), melebar bertahap di tablet (md:max-w-2xl),
-  // desktop (lg:max-w-3xl), dan dikunci di xl:max-w-4xl supaya layar sangat
-  // lebar (>1536px) tidak membuat baris teks terlalu panjang. Pola kelas
-  // yang sama dipakai halaman lain dan TopBar.
+  // (max-w-md / sm:max-w-lg), melebar di tablet (md:max-w-2xl). Di desktop
+  // halaman berkolom (Beranda, Jadwal, Layanan) dan TopBar memakai
+  // lg:max-w-7xl; halaman form/teks berhenti di lg:max-w-3xl supaya baris
+  // tidak terlalu panjang.
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-7xl">
       <header>
         <h1 className="font-heading text-2xl font-bold text-primary">
           {namaKlinik}
@@ -137,56 +139,61 @@ function InfoContent({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {hasLokasi && (
-        <Card title="Alamat" icon={<MapPinIcon />} headingLevel={2}>
-          {hasAlamat && (
-            <p className="text-sm leading-6 text-foreground/80">
-              {info.alamat}
-            </p>
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
+      {/* Mulai lg: Alamat dan Kontak yang pendek berbagi satu kolom. */}
+      {(hasLokasi || hasKontak) && (
+        <div className="contents lg:flex lg:flex-col lg:gap-4 lg:[&>:last-child]:flex-1">
+          {hasLokasi && (
+            <Card title="Alamat" icon={<MapPinIcon />} headingLevel={2}>
+              {hasAlamat && (
+                <p className="text-sm leading-6 text-foreground/80">
+                  {info.alamat}
+                </p>
+              )}
+              {mapsLink && (
+                <a
+                  href={mapsLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  Buka di Google Maps
+                </a>
+              )}
+            </Card>
           )}
-          {mapsLink && (
-            <a
-              href={mapsLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
-            >
-              Buka di Google Maps
-            </a>
-          )}
-        </Card>
-      )}
 
-      {hasKontak && (
-        <Card title="Kontak" icon={<ContactBookIcon />} headingLevel={2}>
-          <div className="flex flex-col gap-3">
-            {hasTelepon && (
-              <a
-                href={`tel:${info.nomor_telepon!.replace(/[^\d+]/g, "")}`}
-                className="flex min-h-11 items-center gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-primary hover:underline"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <PhoneIcon />
-                </span>
-                {info.nomor_telepon}
-              </a>
-            )}
-            {hasWhatsapp && (
-              <a
-                href={buildWhatsAppLink(info.nomor_whatsapp!)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-11 items-center gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-primary hover:underline"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-whatsapp/10 text-whatsapp">
-                  <WhatsAppIcon />
-                </span>
-                {info.nomor_whatsapp} (WhatsApp)
-              </a>
-            )}
-          </div>
-        </Card>
+          {hasKontak && (
+            <Card title="Kontak" icon={<ContactBookIcon />} headingLevel={2}>
+              <div className="flex flex-col gap-3 lg:gap-1">
+                {hasTelepon && (
+                  <a
+                    href={`tel:${info.nomor_telepon!.replace(/[^\d+]/g, "")}`}
+                    className="flex min-h-11 items-center gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-primary hover:underline"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <PhoneIcon />
+                    </span>
+                    {info.nomor_telepon}
+                  </a>
+                )}
+                {hasWhatsapp && (
+                  <a
+                    href={buildWhatsAppLink(info.nomor_whatsapp!)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-11 items-center gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-primary hover:underline"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-whatsapp/10 text-whatsapp">
+                      <WhatsAppIcon />
+                    </span>
+                    {info.nomor_whatsapp} (WhatsApp)
+                  </a>
+                )}
+              </div>
+            </Card>
+          )}
+        </div>
       )}
 
       {hasJadwal && (
@@ -207,9 +214,12 @@ function InfoContent({
 
       {hasLayanan && (
         <Card title="Layanan" icon={<StethoscopeIcon />} headingLevel={2}>
-          <ul className="flex flex-col gap-2.5">
-            {services.slice(0, RINGKASAN_LAYANAN).map((service) => (
-              <li key={service.id}>
+          <ul className="flex flex-col gap-2.5 lg:gap-0 lg:divide-y lg:divide-foreground/10">
+            {services.slice(0, RINGKASAN_LAYANAN_LG).map((service, index) => (
+              <li
+                key={service.id}
+                className={`lg:py-2 ${index < RINGKASAN_LAYANAN ? "" : "hidden lg:block"}`}
+              >
                 <Link
                   href={`/layanan/${service.id}`}
                   className="flex items-start gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-primary hover:underline"

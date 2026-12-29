@@ -73,12 +73,14 @@ export function BadgeHariIni(props: KalenderProps) {
 export function DaftarTanggal(props: KalenderProps) {
   const hari = useKalender(props);
   return (
-    <ul className="grid gap-x-6 divide-y divide-foreground/10 md:grid-cols-2 md:divide-y-0">
+    <ul className="grid gap-x-6 divide-y divide-foreground/10 md:grid-cols-2 md:divide-y-0 lg:grid-cols-1">
       {hari.map(({ tanggal, sesi, status }, index) => (
         <li
           key={tanggal}
           className={`flex items-center justify-between gap-2 py-2 text-sm ${
-            index < 2 ? "" : "border-foreground/10 md:border-t"
+            index === 0
+              ? ""
+              : `border-foreground/10 ${index === 1 ? "lg:border-t" : "md:border-t"}`
           }`}
         >
           <span className="text-foreground/70">{labelTanggal(tanggal)}</span>

@@ -9,7 +9,7 @@ export default async function LayananPage() {
   const services = await loadServices();
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-7xl">
       <header>
         <h1 className="font-heading text-2xl font-bold text-primary">
           Layanan Klinik
@@ -20,7 +20,7 @@ export default async function LayananPage() {
       </header>
 
       {services.length > 0 ? (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
             <li key={service.id}>
               <Link
