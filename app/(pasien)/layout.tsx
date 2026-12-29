@@ -1,6 +1,6 @@
 import { loadContactInfo } from "@/lib/firestore";
 import FloatingWhatsAppButton from "@/components/FloatingWhatsAppButton";
-import { BottomNav } from "@/components/BottomNav";
+import { BottomNav, HeaderNav } from "@/components/BottomNav";
 import { TopBar } from "@/components/TopBar";
 
 // Bingkai halaman pengunjung & pasien. Tombol WA hanya di sini (FR-05),
@@ -18,8 +18,8 @@ export default async function PasienLayout({
 
   return (
     <>
-      <TopBar />
-      <div className="flex flex-1 flex-col pb-32">{children}</div>
+      <TopBar aksi={<HeaderNav />} />
+      <div className="flex flex-1 flex-col pb-32 lg:pb-24">{children}</div>
       <FloatingWhatsAppButton nomorWhatsapp={contact?.nomor_whatsapp} />
       <BottomNav />
     </>

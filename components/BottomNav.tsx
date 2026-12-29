@@ -39,13 +39,45 @@ function isActive(href: string, pathname: string): boolean {
   );
 }
 
+// Mulai lg navigasi pindah ke header (slot `aksi` di TopBar). Yang tidak
+// dipakai display:none, jadi pembaca layar hanya menemukan satu navigasi.
+export function HeaderNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="Navigasi utama" className="hidden lg:block">
+      <ul className="flex items-center gap-1">
+        {ITEMS.map((item) => {
+          const active = isActive(item.href, pathname);
+          return (
+            <li key={item.label}>
+              <Link
+                href={item.href}
+                prefetch={item.prefetch}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-primary/10 text-primary"
+                    : "text-foreground/70 hover:text-primary"
+                }`}
+              >
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 export function BottomNav() {
   const pathname = usePathname();
 
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-foreground/10 bg-white pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-foreground/10 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto flex max-w-lg items-stretch justify-around">
         {ITEMS.map((item) => {

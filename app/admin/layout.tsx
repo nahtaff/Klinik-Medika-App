@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminAuthProvider } from "@/components/admin/AdminAuthProvider";
-import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminNav, AdminSidebar } from "@/components/admin/AdminNav";
 import { AdminProfil } from "@/components/admin/AdminProfil";
 import { TopBar } from "@/components/TopBar";
 
@@ -16,7 +16,12 @@ export default function AdminLayout({
   return (
     <AdminAuthProvider>
       <TopBar aksi={<AdminProfil />} />
-      <div className="flex flex-1 flex-col pb-28">{children}</div>
+      <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-7xl lg:flex-row">
+        <AdminSidebar />
+        <div className="flex flex-1 flex-col pb-28 lg:min-w-0 lg:pb-10">
+          {children}
+        </div>
+      </div>
       <AdminNav />
     </AdminAuthProvider>
   );

@@ -16,8 +16,10 @@ export default function FloatingWhatsAppButton({
   // Layar Utama) navbar ikut memanjang ~34px, jadi tanpa itu tombol menimpanya.
   // Padding kiri/kanan mengikuti viewport (bukan container konten), supaya di
   // layar lebar tombol menempel di pojok kanan bawah, bukan melayang di tengah.
+  // Mulai lg navbar bawah tidak ada, jadi tombol turun ke pojok; kecuali saat
+  // badge reCAPTCHA (halaman Masuk) tampil di pojok yang sama.
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 flex justify-end px-5 md:px-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 flex justify-end px-5 md:px-6 lg:bottom-6 lg:[body:has(.grecaptcha-badge)_&]:bottom-24">
       <a
         href={buildWhatsAppLink(nomorWhatsapp)}
         target="_blank"

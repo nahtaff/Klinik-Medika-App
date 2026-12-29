@@ -52,4 +52,12 @@ body {
     min-block-size: var(--target-size);
     min-inline-size: var(--target-size);
   }
+
+  /* Polish aksesibilitas: cincin fokus keyboard yang konsisten tanpa
+     mengubah tampilan mouse/default. Utilitas Tailwind (mis. outline-none)
+     tetap bisa menimpa karena berada di layer utilities. */
+  :where(a, button, summary, [role="button"]):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
