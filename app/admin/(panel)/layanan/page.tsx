@@ -89,7 +89,7 @@ export default function AdminLayananPage() {
   }, [form, layanan, urutanBerikut, retry]);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-none">
       <header>
         <h1 className="font-heading text-2xl font-bold text-primary">
           Layanan
@@ -110,153 +110,157 @@ export default function AdminLayananPage() {
       {status === "error" && <ErrorState onRetry={retry} />}
       {(status === "success" || status === "empty") && (
         <>
-          {layanan.length === 0 ? (
-            <EmptyState message="Belum ada layanan." />
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {layanan.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
-                >
-                  <span className="min-w-0 truncate text-sm font-medium text-foreground">
-                    {s.nama ?? "Layanan"}
-                  </span>
-                  <span className="flex shrink-0 items-center gap-2 text-xs">
-                    <span
-                      className={
-                        s.aktif === false
-                          ? "text-foreground/40"
-                          : "text-primary"
+          <div className="contents lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-6">
+            {layanan.length === 0 ? (
+              <EmptyState message="Belum ada layanan." />
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {layanan.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
+                  >
+                    <span className="min-w-0 truncate text-sm font-medium text-foreground">
+                      {s.nama ?? "Layanan"}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 text-xs">
+                      <span
+                        className={
+                          s.aktif === false
+                            ? "text-foreground/40"
+                            : "text-primary"
+                        }
+                      >
+                        {s.aktif === false ? "Nonaktif" : "Aktif"}
+                      </span>
+                      <span aria-hidden="true" className="text-foreground/20">
+                        |
+                      </span>
+                      <button
+                        type="button"
+                        disabled={mengirim}
+                        onClick={() => bukaUbah(s)}
+                        className="font-medium text-primary disabled:opacity-60"
+                      >
+                        Ubah
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="contents lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-4">
+              <h2 className="mt-2 text-xs font-semibold uppercase tracking-wide text-foreground/50 lg:mt-0">
+                Tambah / Ubah Layanan
+              </h2>
+
+              {form ? (
+                <div className="flex flex-col gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm">
+                  <label className="flex flex-col gap-1.5 text-sm">
+                    <span className="font-medium text-foreground">
+                      Nama Layanan
+                    </span>
+                    <input
+                      type="text"
+                      maxLength={100}
+                      placeholder="Nama layanan"
+                      value={form.nama}
+                      onChange={(e) =>
+                        setForm((f) => (f ? { ...f, nama: e.target.value } : f))
                       }
+                      disabled={mengirim}
+                      className="rounded-xl border border-foreground/30 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5 text-sm">
+                    <span className="font-medium text-foreground">Deskripsi</span>
+                    <textarea
+                      rows={3}
+                      maxLength={1000}
+                      placeholder="Deskripsi"
+                      value={form.deskripsi}
+                      onChange={(e) =>
+                        setForm((f) =>
+                          f ? { ...f, deskripsi: e.target.value } : f
+                        )
+                      }
+                      disabled={mengirim}
+                      className="resize-y rounded-xl border border-foreground/30 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5 text-sm">
+                    <span className="font-medium text-foreground">Keterangan</span>
+                    <input
+                      type="text"
+                      maxLength={1000}
+                      placeholder="Keterangan"
+                      value={form.keterangan}
+                      onChange={(e) =>
+                        setForm((f) =>
+                          f ? { ...f, keterangan: e.target.value } : f
+                        )
+                      }
+                      disabled={mengirim}
+                      className="rounded-xl border border-foreground/30 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-foreground">
+                    <input
+                      type="checkbox"
+                      checked={form.aktif}
+                      onChange={(e) =>
+                        setForm((f) => (f ? { ...f, aktif: e.target.checked } : f))
+                      }
+                      disabled={mengirim}
+                      className="h-4 w-4 accent-[var(--primary)]"
+                    />
+                    Tampilkan di halaman Layanan pasien
+                  </label>
+
+                  {galat && (
+                    <p role="alert" className="text-sm text-red-600">
+                      {galat}
+                    </p>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={mengirim || !form.nama.trim()}
+                      onClick={() => void kirim()}
+                      className="flex-1 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
                     >
-                      {s.aktif === false ? "Nonaktif" : "Aktif"}
-                    </span>
-                    <span aria-hidden="true" className="text-foreground/20">
-                      |
-                    </span>
+                      {mengirim ? "Menyimpan..." : "Simpan"}
+                    </button>
                     <button
                       type="button"
                       disabled={mengirim}
-                      onClick={() => bukaUbah(s)}
-                      className="font-medium text-primary disabled:opacity-60"
+                      onClick={() => {
+                        setForm(null);
+                        setGalat(null);
+                      }}
+                      className="rounded-full border border-foreground/15 px-4 py-2.5 text-sm font-medium text-foreground disabled:opacity-60"
                     >
-                      Ubah
+                      Batal
                     </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <h2 className="mt-2 text-xs font-semibold uppercase tracking-wide text-foreground/50">
-            Tambah / Ubah Layanan
-          </h2>
-
-          {form ? (
-            <div className="flex flex-col gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm">
-              <label className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium text-foreground">
-                  Nama Layanan
-                </span>
-                <input
-                  type="text"
-                  maxLength={100}
-                  placeholder="Nama layanan"
-                  value={form.nama}
-                  onChange={(e) =>
-                    setForm((f) => (f ? { ...f, nama: e.target.value } : f))
-                  }
-                  disabled={mengirim}
-                  className="rounded-xl border border-foreground/30 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium text-foreground">Deskripsi</span>
-                <textarea
-                  rows={3}
-                  maxLength={1000}
-                  placeholder="Deskripsi"
-                  value={form.deskripsi}
-                  onChange={(e) =>
-                    setForm((f) =>
-                      f ? { ...f, deskripsi: e.target.value } : f
-                    )
-                  }
-                  disabled={mengirim}
-                  className="resize-y rounded-xl border border-foreground/30 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium text-foreground">Keterangan</span>
-                <input
-                  type="text"
-                  maxLength={1000}
-                  placeholder="Keterangan"
-                  value={form.keterangan}
-                  onChange={(e) =>
-                    setForm((f) =>
-                      f ? { ...f, keterangan: e.target.value } : f
-                    )
-                  }
-                  disabled={mengirim}
-                  className="rounded-xl border border-foreground/30 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
-                />
-              </label>
-              <label className="flex items-center gap-2 text-sm text-foreground">
-                <input
-                  type="checkbox"
-                  checked={form.aktif}
-                  onChange={(e) =>
-                    setForm((f) => (f ? { ...f, aktif: e.target.checked } : f))
-                  }
-                  disabled={mengirim}
-                  className="h-4 w-4 accent-[var(--primary)]"
-                />
-                Tampilkan di halaman Layanan pasien
-              </label>
-
-              {galat && (
-                <p role="alert" className="text-sm text-red-600">
-                  {galat}
-                </p>
-              )}
-
-              <div className="flex items-center gap-2">
+                  </div>
+                </div>
+              ) : (
                 <button
                   type="button"
-                  disabled={mengirim || !form.nama.trim()}
-                  onClick={() => void kirim()}
-                  className="flex-1 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-                >
-                  {mengirim ? "Menyimpan..." : "Simpan"}
-                </button>
-                <button
-                  type="button"
-                  disabled={mengirim}
                   onClick={() => {
-                    setForm(null);
+                    setPesan(null);
                     setGalat(null);
+                    setForm(FORM_KOSONG);
                   }}
-                  className="rounded-full border border-foreground/15 px-4 py-2.5 text-sm font-medium text-foreground disabled:opacity-60"
+                  className="rounded-full border border-primary/30 px-4 py-2.5 text-sm font-semibold text-primary"
                 >
-                  Batal
+                  + Tambah Layanan
                 </button>
-              </div>
+              )}
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setPesan(null);
-                setGalat(null);
-                setForm(FORM_KOSONG);
-              }}
-              className="rounded-full border border-primary/30 px-4 py-2.5 text-sm font-semibold text-primary"
-            >
-              + Tambah Layanan
-            </button>
-          )}
+          </div>
         </>
       )}
     </main>

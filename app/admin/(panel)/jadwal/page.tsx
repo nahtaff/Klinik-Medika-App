@@ -166,7 +166,7 @@ export default function AdminJadwalPage() {
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-none">
       <header>
         <h1 className="font-heading text-2xl font-bold text-primary">
           Jadwal Dokter
@@ -182,7 +182,7 @@ export default function AdminJadwalPage() {
 
       {(status === "success" || status === "empty") && doctors.length > 0 && (
         <>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 lg:max-w-sm">
             <label htmlFor="dokter" className="text-sm font-medium text-foreground">
               Dokter
             </label>
@@ -215,132 +215,139 @@ export default function AdminJadwalPage() {
           )}
 
           {dokterId ? (
-            <>
-              <ul className="flex flex-col gap-2">
-                {jadwal.length === 0 && (
-                  <li className="rounded-2xl border border-foreground/10 bg-white p-4 text-sm text-foreground/60">
-                    Belum ada jadwal praktik.
-                  </li>
-                )}
-                {jadwal.map((entry, index) => (
-                  <li
-                    key={`${entry.hari}-${entry.jam_mulai}-${index}`}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
-                  >
-                    <span className="text-sm text-foreground">
-                      {entry.hari}{" "}
-                      <span className="font-medium">
-                        [{entry.jam_mulai}-{entry.jam_selesai}]
+            <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+              <div className="contents lg:flex lg:flex-col lg:gap-4">
+                <h2 className="hidden text-xs font-semibold uppercase tracking-wide text-foreground/50 lg:block">
+                  Jadwal Praktik
+                </h2>
+                <ul className="flex flex-col gap-2">
+                  {jadwal.length === 0 && (
+                    <li className="rounded-2xl border border-foreground/10 bg-white p-4 text-sm text-foreground/60">
+                      Belum ada jadwal praktik.
+                    </li>
+                  )}
+                  {jadwal.map((entry, index) => (
+                    <li
+                      key={`${entry.hari}-${entry.jam_mulai}-${index}`}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
+                    >
+                      <span className="text-sm text-foreground">
+                        {entry.hari}{" "}
+                        <span className="font-medium">
+                          [{entry.jam_mulai}-{entry.jam_selesai}]
+                        </span>
                       </span>
-                    </span>
-                    <span className="flex shrink-0 gap-3 text-xs font-medium">
+                      <span className="flex shrink-0 gap-3 text-xs font-medium">
+                        <button
+                          type="button"
+                          disabled={mengirim}
+                          onClick={() => {
+                            setForm({
+                              hari: entry.hari ?? "Senin",
+                              jam_mulai: entry.jam_mulai ?? "08:00",
+                              jam_selesai: entry.jam_selesai ?? "12:00",
+                            });
+                            setEditIndex(index);
+                          }}
+                          className="text-primary disabled:opacity-60"
+                        >
+                          Ubah
+                        </button>
+                        <button
+                          type="button"
+                          disabled={mengirim}
+                          onClick={() => hapusJadwal(index)}
+                          className="text-red-600 disabled:opacity-60"
+                        >
+                          Hapus
+                        </button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                {form ? (
+                  <FormJadwal
+                    form={form}
+                    ubah={editIndex !== null}
+                    mengirim={mengirim}
+                    onUbah={setForm}
+                    onSimpan={simpanForm}
+                    onBatal={() => {
+                      setForm(null);
+                      setEditIndex(null);
+                    }}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditIndex(null);
+                      setForm(FORM_KOSONG);
+                      setGalat(null);
+                    }}
+                    className="rounded-full border border-primary/30 px-4 py-2.5 text-sm font-semibold text-primary"
+                  >
+                    + Tambah Jadwal
+                  </button>
+                )}
+              </div>
+
+              <div className="contents lg:flex lg:flex-col lg:gap-4">
+                <h2 className="mt-2 text-xs font-semibold uppercase tracking-wide text-foreground/50 lg:mt-0">
+                  Tanggal Berhalangan
+                </h2>
+                <ul className="flex flex-col gap-2">
+                  {berhalangan.length === 0 && (
+                    <li className="rounded-2xl border border-foreground/10 bg-white p-4 text-sm text-foreground/60">
+                      Belum ada tanggal berhalangan.
+                    </li>
+                  )}
+                  {berhalangan.map((tanggal) => (
+                    <li
+                      key={tanggal}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
+                    >
+                      <span className="text-sm text-foreground">
+                        {labelTanggal(tanggal)}
+                      </span>
                       <button
                         type="button"
                         disabled={mengirim}
-                        onClick={() => {
-                          setForm({
-                            hari: entry.hari ?? "Senin",
-                            jam_mulai: entry.jam_mulai ?? "08:00",
-                            jam_selesai: entry.jam_selesai ?? "12:00",
-                          });
-                          setEditIndex(index);
-                        }}
-                        className="text-primary disabled:opacity-60"
-                      >
-                        Ubah
-                      </button>
-                      <button
-                        type="button"
-                        disabled={mengirim}
-                        onClick={() => hapusJadwal(index)}
-                        className="text-red-600 disabled:opacity-60"
+                        onClick={() => void hapusBerhalangan(tanggal)}
+                        className="text-xs font-medium text-red-600 disabled:opacity-60"
                       >
                         Hapus
                       </button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                    </li>
+                  ))}
+                </ul>
 
-              {form ? (
-                <FormJadwal
-                  form={form}
-                  ubah={editIndex !== null}
-                  mengirim={mengirim}
-                  onUbah={setForm}
-                  onSimpan={simpanForm}
-                  onBatal={() => {
-                    setForm(null);
-                    setEditIndex(null);
-                  }}
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditIndex(null);
-                    setForm(FORM_KOSONG);
-                    setGalat(null);
-                  }}
-                  className="rounded-full border border-primary/30 px-4 py-2.5 text-sm font-semibold text-primary"
-                >
-                  + Tambah Jadwal
-                </button>
-              )}
-
-              <h2 className="mt-2 text-xs font-semibold uppercase tracking-wide text-foreground/50">
-                Tanggal Berhalangan
-              </h2>
-              <ul className="flex flex-col gap-2">
-                {berhalangan.length === 0 && (
-                  <li className="rounded-2xl border border-foreground/10 bg-white p-4 text-sm text-foreground/60">
-                    Belum ada tanggal berhalangan.
-                  </li>
-                )}
-                {berhalangan.map((tanggal) => (
-                  <li
-                    key={tanggal}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
-                  >
-                    <span className="text-sm text-foreground">
-                      {labelTanggal(tanggal)}
-                    </span>
+                <div className="flex flex-col gap-2 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm">
+                  <label htmlFor="tanggal" className="text-sm font-medium text-foreground">
+                    Tanggal berhalangan baru
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="tanggal"
+                      type="date"
+                      value={tanggalBaru}
+                      onChange={(e) => setTanggalBaru(e.target.value)}
+                      disabled={mengirim}
+                      className="min-w-0 flex-1 rounded-xl border border-foreground/30 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
+                    />
                     <button
                       type="button"
-                      disabled={mengirim}
-                      onClick={() => void hapusBerhalangan(tanggal)}
-                      className="text-xs font-medium text-red-600 disabled:opacity-60"
+                      disabled={mengirim || !tanggalBaru}
+                      onClick={() => void tambahBerhalangan()}
+                      className="rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
                     >
-                      Hapus
+                      Tandai
                     </button>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex flex-col gap-2 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm">
-                <label htmlFor="tanggal" className="text-sm font-medium text-foreground">
-                  Tanggal berhalangan baru
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="tanggal"
-                    type="date"
-                    value={tanggalBaru}
-                    onChange={(e) => setTanggalBaru(e.target.value)}
-                    disabled={mengirim}
-                    className="min-w-0 flex-1 rounded-xl border border-foreground/30 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
-                  />
-                  <button
-                    type="button"
-                    disabled={mengirim || !tanggalBaru}
-                    onClick={() => void tambahBerhalangan()}
-                    className="rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-                  >
-                    Tandai
-                  </button>
+                  </div>
                 </div>
               </div>
-            </>
+            </div>
           ) : (
             <p className="text-sm text-foreground/60">
               Pilih dokter untuk melihat jadwalnya.
@@ -372,7 +379,7 @@ function FormJadwal({
       <h2 className="font-heading text-sm font-semibold text-foreground">
         {ubah ? "Ubah Jadwal" : "Tambah Jadwal"}
       </h2>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-foreground">Hari</span>
           <select
