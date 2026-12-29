@@ -84,6 +84,14 @@ describe("statusHariIni", () => {
     expect(statusHariIni(jamOperasional)).toBe("Hari ini tutup");
   });
 
+  it("menyatakan tutup kalau jam hari ini diisi teks Tutup", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-22T12:00:00+07:00")); // Minggu siang WIB
+    expect(statusHariIni({ ...jamOperasional, minggu: "Tutup" })).toBe(
+      "Hari ini tutup"
+    );
+  });
+
   it("tidak menebak status kalau jam operasional belum diisi", () => {
     expect(statusHariIni(undefined)).toBeNull();
     expect(statusHariIni({})).toBeNull();

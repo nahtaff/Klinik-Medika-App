@@ -105,5 +105,8 @@ export function statusHariIni(
   const jamByHari = mapByHari(jamOperasional);
   if (jamByHari.size === 0) return null;
   const jam = jamByHari.get(hariIniKey());
-  return jam ? `Hari ini buka, ${jam}` : "Hari ini tutup";
+  // Hari libur bisa tidak diisi, atau diisi teks "Tutup" (seperti data seed).
+  return jam && jam.toLowerCase() !== "tutup"
+    ? `Hari ini buka, ${jam}`
+    : "Hari ini tutup";
 }
