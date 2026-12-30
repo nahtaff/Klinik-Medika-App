@@ -12,7 +12,6 @@ import {
 } from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
 import { CalendarIcon, ClockIcon } from "@/components/icons";
-import { KreditFoto } from "@/components/KreditFoto";
 import fotoStetoskop from "@/app/_foto/stetoskop.webp";
 
 function daySeparatorClass(index: number): string {
@@ -50,9 +49,6 @@ export default async function JadwalDokter() {
           >
             Daftar Kunjungan
           </Link>
-          {doctors.some((doctor) => !isFilled(doctor.foto_url)) && (
-            <KreditFoto />
-          )}
         </>
       ) : (
         <EmptyState message="Data dokter belum tersedia." />

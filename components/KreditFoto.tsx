@@ -1,12 +1,12 @@
 // Atribusi wajib lisensi CC BY 2.0. Kedua file di app/_foto adalah potongan
-// dari satu foto yang sama.
+// dari satu foto yang sama; kreditnya cukup di halaman FAQ.
 const SUMBER =
   "https://commons.wikimedia.org/wiki/File:Female_doctor_writing_in_her_planner_from_above.jpg";
 
 export function KreditFoto() {
   return (
-    <p className="mt-1.5 text-xs text-foreground/60">
-      Foto ilustrasi:{" "}
+    <p className="text-xs text-foreground/60">
+      Foto Beranda dan Jadwal:{" "}
       <a
         href={SUMBER}
         target="_blank"

@@ -14,7 +14,6 @@ import { Card } from "@/components/Card";
 import { StatusHariIni } from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
 import { InstallAppCard } from "@/components/InstallAppCard";
-import { KreditFoto } from "@/components/KreditFoto";
 import fotoMeja from "@/app/_foto/meja-dokter.webp";
 import {
   CalendarIcon,
@@ -91,17 +90,12 @@ export default async function Home() {
           </div>
         </div>
         {/* Lazy + display:none: di ponsel fotonya tidak ikut diunduh. */}
-        <figure className="hidden lg:block">
-          <Image
-            src={fotoMeja}
-            alt=""
-            sizes="600px"
-            className="h-72 w-full rounded-2xl object-cover"
-          />
-          <figcaption>
-            <KreditFoto />
-          </figcaption>
-        </figure>
+        <Image
+          src={fotoMeja}
+          alt=""
+          sizes="600px"
+          className="hidden h-72 w-full rounded-2xl object-cover lg:block"
+        />
       </header>
 
       {info || services.length > 0 ? (
