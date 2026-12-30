@@ -6,6 +6,8 @@ import { tokenAdmin } from "@/lib/admin-token";
 import { loadSemuaLayanan } from "@/lib/firestore-admin";
 import type { Service } from "@/lib/firestore";
 import { useLoad } from "@/lib/useLoad";
+import { BARIS_PANEL, PANEL } from "@/components/admin/panel";
+import { AvailabilityBadge } from "@/components/HariIni";
 import { EmptyState, ErrorState, Skeleton } from "@/components/StatusStates";
 
 type FormLayanan = {
@@ -52,6 +54,12 @@ export default function AdminLayananPage() {
     });
   }, []);
 
+  const bukaTambah = () => {
+    setPesan(null);
+    setGalat(null);
+    setForm(FORM_KOSONG);
+  };
+
   const kirim = useCallback(async () => {
     if (!form) return;
     setGalat(null);
@@ -90,11 +98,24 @@ export default function AdminLayananPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-none">
-      <header>
-        <h1 className="font-heading text-2xl font-bold text-primary">
-          Layanan
-        </h1>
-        <p className="mt-1 text-sm text-foreground/60">Kelola layanan klinik</p>
+      <header className="lg:flex lg:items-center lg:justify-between lg:gap-4">
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-primary">
+            Layanan
+          </h1>
+          <p className="mt-1 text-sm text-foreground/60">
+            Kelola layanan klinik
+          </p>
+        </div>
+        {(status === "success" || status === "empty") && !form && (
+          <button
+            type="button"
+            onClick={bukaTambah}
+            className="hidden rounded-full border border-primary/30 px-4 py-2 text-sm font-semibold text-primary lg:block"
+          >
+            + Tambah Layanan
+          </button>
+        )}
       </header>
 
       {pesan && (
@@ -110,30 +131,45 @@ export default function AdminLayananPage() {
       {status === "error" && <ErrorState onRetry={retry} />}
       {(status === "success" || status === "empty") && (
         <>
-          <div className="contents lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-6">
+          <div
+            className={`contents ${
+              form
+                ? "lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-6"
+                : "lg:block"
+            }`}
+          >
             {layanan.length === 0 ? (
               <EmptyState message="Belum ada layanan." />
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className={`flex flex-col gap-2 ${PANEL}`}>
                 {layanan.map((s) => (
                   <li
                     key={s.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
+                    className={`flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm ${BARIS_PANEL}`}
                   >
                     <span className="min-w-0 truncate text-sm font-medium text-foreground">
                       {s.nama ?? "Layanan"}
                     </span>
-                    <span className="flex shrink-0 items-center gap-2 text-xs">
+                    <span className="flex shrink-0 items-center gap-2 text-xs lg:gap-6 lg:text-sm">
+                      <span className="hidden lg:inline-flex">
+                        <AvailabilityBadge
+                          available={s.aktif !== false}
+                          label={s.aktif === false ? "Nonaktif" : "Aktif"}
+                        />
+                      </span>
                       <span
-                        className={
+                        className={`lg:hidden ${
                           s.aktif === false
                             ? "text-foreground/40"
                             : "text-primary"
-                        }
+                        }`}
                       >
                         {s.aktif === false ? "Nonaktif" : "Aktif"}
                       </span>
-                      <span aria-hidden="true" className="text-foreground/20">
+                      <span
+                        aria-hidden="true"
+                        className="text-foreground/20 lg:hidden"
+                      >
                         |
                       </span>
                       <button
@@ -150,13 +186,20 @@ export default function AdminLayananPage() {
               </ul>
             )}
 
-            <div className="contents lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-4">
-              <h2 className="mt-2 text-xs font-semibold uppercase tracking-wide text-foreground/50 lg:mt-0">
+            <div
+              className={`contents lg:sticky lg:top-20 lg:flex-col lg:gap-4 ${
+                form ? "lg:flex" : "lg:hidden"
+              }`}
+            >
+              <h2 className="mt-2 text-xs font-semibold uppercase tracking-wide text-foreground/50 lg:hidden">
                 Tambah / Ubah Layanan
               </h2>
 
               {form ? (
                 <div className="flex flex-col gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm">
+                  <h2 className="hidden font-heading text-base font-semibold text-foreground lg:block">
+                    {form.id ? "Ubah Layanan" : "Tambah Layanan"}
+                  </h2>
                   <label className="flex flex-col gap-1.5 text-sm">
                     <span className="font-medium text-foreground">
                       Nama Layanan
@@ -249,11 +292,7 @@ export default function AdminLayananPage() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    setPesan(null);
-                    setGalat(null);
-                    setForm(FORM_KOSONG);
-                  }}
+                  onClick={bukaTambah}
                   className="rounded-full border border-primary/30 px-4 py-2.5 text-sm font-semibold text-primary"
                 >
                   + Tambah Layanan

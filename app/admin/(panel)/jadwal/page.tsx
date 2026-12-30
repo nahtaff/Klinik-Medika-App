@@ -7,11 +7,14 @@ import { loadDoctors } from "@/lib/firestore";
 import {
   HARI_LABEL,
   HARI_URUTAN,
+  hariIniKey,
   labelTanggal,
   normalizeHari,
+  tanggalWib,
 } from "@/lib/hari";
 import type { JadwalEntry } from "@/lib/jadwal";
 import { useLoad } from "@/lib/useLoad";
+import { BARIS_PANEL, PANEL } from "@/components/admin/panel";
 import { EmptyState, ErrorState, Skeleton } from "@/components/StatusStates";
 
 type FormJadwal = { hari: string; jam_mulai: string; jam_selesai: string };
@@ -165,6 +168,9 @@ export default function AdminJadwalPage() {
     [dokterId, jalankan]
   );
 
+  const hariIni = hariIniKey();
+  const berhalanganHariIni = berhalangan.includes(tanggalWib(new Date()));
+
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-none">
       <header>
@@ -217,53 +223,73 @@ export default function AdminJadwalPage() {
           {dokterId ? (
             <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
               <div className="contents lg:flex lg:flex-col lg:gap-4">
-                <h2 className="hidden text-xs font-semibold uppercase tracking-wide text-foreground/50 lg:block">
+                <h2 className="hidden font-heading text-base font-semibold text-foreground lg:block">
                   Jadwal Praktik
                 </h2>
-                <ul className="flex flex-col gap-2">
+                <ul className={`flex flex-col gap-2 ${PANEL}`}>
                   {jadwal.length === 0 && (
-                    <li className="rounded-2xl border border-foreground/10 bg-white p-4 text-sm text-foreground/60">
+                    <li
+                      className={`rounded-2xl border border-foreground/10 bg-white p-4 text-sm text-foreground/60 ${BARIS_PANEL}`}
+                    >
                       Belum ada jadwal praktik.
                     </li>
                   )}
-                  {jadwal.map((entry, index) => (
-                    <li
-                      key={`${entry.hari}-${entry.jam_mulai}-${index}`}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
-                    >
-                      <span className="text-sm text-foreground">
-                        {entry.hari}{" "}
-                        <span className="font-medium">
-                          [{entry.jam_mulai}-{entry.jam_selesai}]
+                  {jadwal.map((entry, index) => {
+                    const aktif = normalizeHari(entry.hari ?? "") === hariIni;
+                    return (
+                      <li
+                        key={`${entry.hari}-${entry.jam_mulai}-${index}`}
+                        aria-current={aktif ? "date" : undefined}
+                        className={`flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm ${BARIS_PANEL} ${
+                          aktif ? "lg:bg-primary/10" : ""
+                        }`}
+                      >
+                        <span className="text-sm text-foreground lg:flex lg:flex-1 lg:items-baseline lg:justify-between lg:gap-3">
+                          <span className={aktif ? "lg:font-semibold lg:text-primary" : ""}>
+                            {entry.hari}
+                            {aktif && (
+                              <span className="ml-2 hidden text-xs font-medium lg:inline">
+                                {berhalanganHariIni
+                                  ? "Hari ini, berhalangan"
+                                  : "Hari ini"}
+                              </span>
+                            )}
+                          </span>{" "}
+                          <span className="font-medium lg:hidden">
+                            [{entry.jam_mulai}-{entry.jam_selesai}]
+                          </span>
+                          <span className="hidden font-medium tabular-nums lg:inline">
+                            {entry.jam_mulai} - {entry.jam_selesai}
+                          </span>
                         </span>
-                      </span>
-                      <span className="flex shrink-0 gap-3 text-xs font-medium">
-                        <button
-                          type="button"
-                          disabled={mengirim}
-                          onClick={() => {
-                            setForm({
-                              hari: entry.hari ?? "Senin",
-                              jam_mulai: entry.jam_mulai ?? "08:00",
-                              jam_selesai: entry.jam_selesai ?? "12:00",
-                            });
-                            setEditIndex(index);
-                          }}
-                          className="text-primary disabled:opacity-60"
-                        >
-                          Ubah
-                        </button>
-                        <button
-                          type="button"
-                          disabled={mengirim}
-                          onClick={() => hapusJadwal(index)}
-                          className="text-red-600 disabled:opacity-60"
-                        >
-                          Hapus
-                        </button>
-                      </span>
-                    </li>
-                  ))}
+                        <span className="flex shrink-0 gap-3 text-xs font-medium lg:ml-5 lg:gap-4 lg:text-sm">
+                          <button
+                            type="button"
+                            disabled={mengirim}
+                            onClick={() => {
+                              setForm({
+                                hari: entry.hari ?? "Senin",
+                                jam_mulai: entry.jam_mulai ?? "08:00",
+                                jam_selesai: entry.jam_selesai ?? "12:00",
+                              });
+                              setEditIndex(index);
+                            }}
+                            className="text-primary disabled:opacity-60"
+                          >
+                            Ubah
+                          </button>
+                          <button
+                            type="button"
+                            disabled={mengirim}
+                            onClick={() => hapusJadwal(index)}
+                            className="text-red-600 disabled:opacity-60"
+                          >
+                            Hapus
+                          </button>
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 {form ? (
@@ -286,7 +312,7 @@ export default function AdminJadwalPage() {
                       setForm(FORM_KOSONG);
                       setGalat(null);
                     }}
-                    className="rounded-full border border-primary/30 px-4 py-2.5 text-sm font-semibold text-primary"
+                    className="rounded-full border border-primary/30 px-4 py-2.5 text-sm font-semibold text-primary lg:self-start lg:py-2"
                   >
                     + Tambah Jadwal
                   </button>
@@ -294,19 +320,21 @@ export default function AdminJadwalPage() {
               </div>
 
               <div className="contents lg:flex lg:flex-col lg:gap-4">
-                <h2 className="mt-2 text-xs font-semibold uppercase tracking-wide text-foreground/50 lg:mt-0">
+                <h2 className="mt-2 text-xs font-semibold uppercase tracking-wide text-foreground/50 lg:mt-0 lg:font-heading lg:text-base lg:normal-case lg:tracking-normal lg:text-foreground">
                   Tanggal Berhalangan
                 </h2>
-                <ul className="flex flex-col gap-2">
+                <ul className={`flex flex-col gap-2 ${PANEL}`}>
                   {berhalangan.length === 0 && (
-                    <li className="rounded-2xl border border-foreground/10 bg-white p-4 text-sm text-foreground/60">
+                    <li
+                      className={`rounded-2xl border border-foreground/10 bg-white p-4 text-sm text-foreground/60 ${BARIS_PANEL}`}
+                    >
                       Belum ada tanggal berhalangan.
                     </li>
                   )}
                   {berhalangan.map((tanggal) => (
                     <li
                       key={tanggal}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
+                      className={`flex items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm ${BARIS_PANEL}`}
                     >
                       <span className="text-sm text-foreground">
                         {labelTanggal(tanggal)}
@@ -315,7 +343,7 @@ export default function AdminJadwalPage() {
                         type="button"
                         disabled={mengirim}
                         onClick={() => void hapusBerhalangan(tanggal)}
-                        className="text-xs font-medium text-red-600 disabled:opacity-60"
+                        className="text-xs font-medium text-red-600 disabled:opacity-60 lg:text-sm"
                       >
                         Hapus
                       </button>

@@ -3,12 +3,12 @@
 import { useCallback, useMemo, useState } from "react";
 import {
   loadDoctors,
-  type Pendaftaran,
   type StatusPendaftaran,
 } from "@/lib/firestore";
 import { loadSemuaPendaftaran } from "@/lib/firestore-admin";
 import { labelTanggal } from "@/lib/hari";
 import { isFilled } from "@/lib/text";
+import { urutkanPendaftaran } from "@/lib/urutan";
 import { useLoad } from "@/lib/useLoad";
 import { EmptyState, ErrorState, Skeleton } from "@/components/StatusStates";
 import { KartuPendaftaran } from "./kartu-pendaftaran";
@@ -82,19 +82,18 @@ export default function AdminPendaftaranPage() {
     [doctors]
   );
 
-  const terlihat = useMemo(
+  const tersaring = useMemo(
     () =>
-      urutkan(
+      urutkanPendaftaran(
         daftar.filter(
           (p) =>
-            p.status === tab &&
             (!tanggalFilter || p.tanggal === tanggalFilter) &&
             (!dokterFilter || p.dokter_id === dokterFilter)
-        ),
-        tab
+        )
       ),
-    [daftar, tab, tanggalFilter, dokterFilter]
+    [daftar, tanggalFilter, dokterFilter]
   );
+  const terlihat = tersaring.filter((p) => p.status === tab);
 
   const ringkasan = `${tanggalFilter ? labelTanggal(tanggalFilter) : "Semua tanggal"} - ${
     dokterFilter ? namaDokter.get(dokterFilter) ?? "Dokter" : "Semua dokter"
@@ -138,62 +137,69 @@ export default function AdminPendaftaranPage() {
       )}
 
       <div
-        className={`flex flex-wrap gap-2 ${daftarKelas}`}
-        role="group"
-        aria-label="Filter"
+        className={`contents lg:flex-wrap lg:items-center lg:justify-between lg:gap-3 ${
+          formLangsung ? "lg:hidden" : "lg:flex"
+        }`}
       >
-        <select
-          aria-label="Filter tanggal"
-          value={tanggalFilter}
-          onChange={(e) => setTanggalFilter(e.target.value)}
-          className="rounded-xl border border-foreground/20 bg-white px-3 py-1.5 text-sm text-foreground outline-none focus:border-primary"
-        >
-          <option value="">Semua tanggal</option>
-          {tanggalAda.map((t) => (
-            <option key={t} value={t}>
-              {labelTanggal(t)}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Filter dokter"
-          value={dokterFilter}
-          onChange={(e) => setDokterFilter(e.target.value)}
-          className="rounded-xl border border-foreground/20 bg-white px-3 py-1.5 text-sm text-foreground outline-none focus:border-primary"
-        >
-          <option value="">Semua dokter</option>
-          {doctors.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.nama ?? "Dokter"}
-            </option>
-          ))}
-        </select>
-      </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter">
+          <select
+            aria-label="Filter tanggal"
+            value={tanggalFilter}
+            onChange={(e) => setTanggalFilter(e.target.value)}
+            className="rounded-xl border border-foreground/20 bg-white px-3 py-1.5 text-sm text-foreground outline-none focus:border-primary"
+          >
+            <option value="">Semua tanggal</option>
+            {tanggalAda.map((t) => (
+              <option key={t} value={t}>
+                {labelTanggal(t)}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter dokter"
+            value={dokterFilter}
+            onChange={(e) => setDokterFilter(e.target.value)}
+            className="rounded-xl border border-foreground/20 bg-white px-3 py-1.5 text-sm text-foreground outline-none focus:border-primary"
+          >
+            <option value="">Semua dokter</option>
+            {doctors.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.nama ?? "Dokter"}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <div
-        role="tablist"
-        aria-label="Status pendaftaran"
-        className={`flex flex-wrap gap-2 ${daftarKelas}`}
-      >
-        {TABS.map((t) => {
-          const aktif = tab === t.status;
-          return (
-            <button
-              key={t.status}
-              type="button"
-              role="tab"
-              aria-selected={aktif}
-              onClick={() => setTab(t.status)}
-              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                aktif
-                  ? "border-foreground/15 bg-foreground text-white"
-                  : "border-foreground/20 text-foreground/70 hover:border-primary/40"
-              }`}
-            >
-              {t.label}
-            </button>
-          );
-        })}
+        <div
+          role="tablist"
+          aria-label="Status pendaftaran"
+          className="flex flex-wrap gap-2"
+        >
+          {TABS.map((t) => {
+            const aktif = tab === t.status;
+            return (
+              <button
+                key={t.status}
+                type="button"
+                role="tab"
+                aria-selected={aktif}
+                onClick={() => setTab(t.status)}
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                  aktif
+                    ? "border-foreground/15 bg-foreground text-white"
+                    : "border-foreground/20 text-foreground/70 hover:border-primary/40"
+                }`}
+              >
+                {t.label}
+                {siap && (
+                  <span className="ml-1.5 hidden tabular-nums opacity-70 lg:inline">
+                    {tersaring.filter((p) => p.status === t.status).length}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {status === "loading" && <Skeleton label="Memuat pendaftaran" />}
@@ -246,22 +252,5 @@ export default function AdminPendaftaranPage() {
         </>
       )}
     </main>
-  );
-}
-
-// Dikonfirmasi: sesuai urutan antrean. Status lain: tanggal lalu nama.
-function urutkan(
-  list: Pendaftaran[],
-  status: StatusPendaftaran
-): Pendaftaran[] {
-  if (status === "dikonfirmasi" || status === "selesai") {
-    return [...list].sort(
-      (a, b) => (a.nomor_antrean ?? 0) - (b.nomor_antrean ?? 0)
-    );
-  }
-  return [...list].sort(
-    (a, b) =>
-      (a.tanggal ?? "").localeCompare(b.tanggal ?? "") ||
-      (a.nama_pasien ?? "").localeCompare(b.nama_pasien ?? "")
   );
 }
