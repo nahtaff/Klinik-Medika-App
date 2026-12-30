@@ -38,11 +38,12 @@ export default async function JadwalDokter() {
           {doctors.map((doctor) => (
             <JadwalContent key={doctor.id} doctor={doctor} />
           ))}
-          {/* K9: pendaftaran lewat aplikasi; tombol WA mengambang tetap ada. */}
+          {/* K9: pendaftaran lewat aplikasi; tombol WA mengambang tetap ada.
+              Mulai lg tombolnya ada di kartu profil dokter. */}
           <Link
             href="/daftar"
             prefetch={false}
-            className="rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground lg:self-start lg:px-8"
+            className="rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground lg:hidden"
           >
             Daftar Kunjungan
           </Link>
@@ -104,8 +105,15 @@ function JadwalContent({ doctor }: { doctor: Doctor }) {
           </div>
 
           {hasJadwalData && (
-            <div className="mt-3">
+            <div className="mt-3 lg:flex lg:items-center lg:justify-between">
               <BadgeHariIni {...kalender} />
+              <Link
+                href="/daftar"
+                prefetch={false}
+                className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground lg:block"
+              >
+                Daftar Kunjungan
+              </Link>
             </div>
           )}
         </section>
