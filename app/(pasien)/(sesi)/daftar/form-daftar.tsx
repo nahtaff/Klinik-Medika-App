@@ -101,127 +101,131 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
   return (
     <form
       onSubmit={kirim}
-      className="flex flex-col gap-5 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
+      className="flex flex-col gap-5 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:p-6"
     >
-      <div className="flex flex-col gap-1.5">
-        <label
-          htmlFor="dokter"
-          className="text-sm font-medium text-foreground"
-        >
-          Dokter
-        </label>
-        <select
-          id="dokter"
-          value={dokterId}
-          onChange={(e) => setDokterId(e.target.value)}
-          disabled={mengirim}
-          className="rounded-xl border border-foreground/50 bg-white px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
-        >
-          <option value="" disabled>
-            Pilih dokter
-          </option>
-          {doctors.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.nama ?? "Dokter"}
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="dokter"
+            className="text-sm font-medium text-foreground"
+          >
+            Dokter
+          </label>
+          <select
+            id="dokter"
+            value={dokterId}
+            onChange={(e) => setDokterId(e.target.value)}
+            disabled={mengirim}
+            className="rounded-xl border border-foreground/50 bg-white px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
+          >
+            <option value="" disabled>
+              Pilih dokter
             </option>
-          ))}
-        </select>
+            {doctors.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.nama ?? "Dokter"}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium text-foreground">
+            Tanggal Praktik
+          </span>
+          {tersedia.length > 0 ? (
+            <div
+              role="group"
+              aria-label="Pilih tanggal praktik"
+              className="flex flex-wrap gap-2"
+            >
+              {tersedia.map((h) => {
+                const aktif = h.tanggal === tanggal;
+                return (
+                  <button
+                    key={h.tanggal}
+                    type="button"
+                    aria-pressed={aktif}
+                    onClick={() => setTanggal(h.tanggal)}
+                    disabled={mengirim}
+                    className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                      aktif
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-foreground/20 text-foreground hover:border-primary/40"
+                    }`}
+                  >
+                    {labelTanggal(h.tanggal)}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-sm text-foreground/60">
+              {dokterId
+                ? "Belum ada tanggal praktik dalam 14 hari ke depan."
+                : "Pilih dokter untuk melihat tanggal praktik."}
+            </p>
+          )}
+          <p className="text-xs text-foreground/60">
+            Hanya hari praktik dokter yang tampil. Tanggal berhalangan tidak
+            ditampilkan.
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-foreground">
-          Tanggal Praktik
-        </span>
-        {tersedia.length > 0 ? (
-          <div
-            role="group"
-            aria-label="Pilih tanggal praktik"
-            className="flex flex-wrap gap-2"
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="keluhan"
+            className="text-sm font-medium text-foreground"
           >
-            {tersedia.map((h) => {
-              const aktif = h.tanggal === tanggal;
-              return (
-                <button
-                  key={h.tanggal}
-                  type="button"
-                  aria-pressed={aktif}
-                  onClick={() => setTanggal(h.tanggal)}
-                  disabled={mengirim}
-                  className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                    aktif
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-foreground/20 text-foreground hover:border-primary/40"
-                  }`}
-                >
-                  {labelTanggal(h.tanggal)}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="text-sm text-foreground/60">
-            {dokterId
-              ? "Belum ada tanggal praktik dalam 14 hari ke depan."
-              : "Pilih dokter untuk melihat tanggal praktik."}
+            Keluhan
+          </label>
+          <textarea
+            id="keluhan"
+            rows={4}
+            maxLength={500}
+            placeholder="Tulis keluhan singkat"
+            value={keluhan}
+            onChange={(e) => setKeluhan(e.target.value)}
+            disabled={mengirim}
+            className="resize-y rounded-xl border border-foreground/50 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
+          />
+        </div>
+
+        <p className="rounded-xl bg-foreground/5 p-3 text-xs text-foreground/70">
+          Pendaftaran akan dikonfirmasi admin klinik.
+        </p>
+
+        {pesan && (
+          <p
+            role={pesan.jenis === "galat" ? "alert" : "status"}
+            className={`text-sm ${
+              pesan.jenis === "galat" ? "text-red-600" : "text-primary"
+            }`}
+          >
+            {pesan.teks}
           </p>
         )}
-        <p className="text-xs text-foreground/60">
-          Hanya hari praktik dokter yang tampil. Tanggal berhalangan tidak
-          ditampilkan.
-        </p>
+
+        {pesan?.jenis === "sukses" ? (
+          <Link
+            href="/status"
+            prefetch={false}
+            className="rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+          >
+            Lihat Status Pendaftaran
+          </Link>
+        ) : (
+          <button
+            type="submit"
+            disabled={mengirim}
+            className="rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          >
+            {mengirim ? "Mengirim..." : "Daftar"}
+          </button>
+        )}
       </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label
-          htmlFor="keluhan"
-          className="text-sm font-medium text-foreground"
-        >
-          Keluhan
-        </label>
-        <textarea
-          id="keluhan"
-          rows={4}
-          maxLength={500}
-          placeholder="Tulis keluhan singkat"
-          value={keluhan}
-          onChange={(e) => setKeluhan(e.target.value)}
-          disabled={mengirim}
-          className="resize-y rounded-xl border border-foreground/50 px-3 py-2.5 text-base text-foreground outline-none focus:border-primary"
-        />
-      </div>
-
-      <p className="rounded-xl bg-foreground/5 p-3 text-xs text-foreground/70">
-        Pendaftaran akan dikonfirmasi admin klinik.
-      </p>
-
-      {pesan && (
-        <p
-          role={pesan.jenis === "galat" ? "alert" : "status"}
-          className={`text-sm ${
-            pesan.jenis === "galat" ? "text-red-600" : "text-primary"
-          }`}
-        >
-          {pesan.teks}
-        </p>
-      )}
-
-      {pesan?.jenis === "sukses" ? (
-        <Link
-          href="/status"
-          prefetch={false}
-          className="rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
-        >
-          Lihat Status Pendaftaran
-        </Link>
-      ) : (
-        <button
-          type="submit"
-          disabled={mengirim}
-          className="rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-        >
-          {mengirim ? "Mengirim..." : "Daftar"}
-        </button>
-      )}
     </form>
   );
 }

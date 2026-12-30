@@ -33,7 +33,7 @@ export default function StatusPage() {
   const { status, data, retry } = useLoad(load);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-3xl">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-7xl">
       <header>
         <h1 className="font-heading text-2xl font-bold text-primary">
           Status Pendaftaran
@@ -64,7 +64,7 @@ function DaftarKartu({
         <Link
           href="/daftar"
           prefetch={false}
-          className="rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+          className="rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground lg:self-start lg:px-8"
         >
           Daftar Kunjungan
         </Link>
@@ -75,7 +75,7 @@ function DaftarKartu({
   const namaDokter = new Map(doctors.map((d) => [d.id, d.nama ?? ""]));
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 xl:grid-cols-3">
       {urutTerdekat(pendaftaran).map((p) => {
         const dokter = namaDokter.get(p.dokter_id ?? "");
         return (

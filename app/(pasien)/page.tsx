@@ -57,9 +57,9 @@ export default async function Home() {
 
   // Lebar konten (NFR-02): mobile <640px tetap ramping seperti semula
   // (max-w-md / sm:max-w-lg), melebar di tablet (md:max-w-2xl). Di desktop
-  // halaman berkolom (Beranda, Jadwal, Layanan) dan TopBar memakai
-  // lg:max-w-7xl; halaman form/teks berhenti di lg:max-w-3xl supaya baris
-  // tidak terlalu panjang.
+  // halaman berkolom dan TopBar memakai lg:max-w-7xl; halaman satu kolom
+  // (Masuk, FAQ, detail layanan) berhenti di lg:max-w-3xl supaya baris tidak
+  // terlalu panjang.
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-7xl">
       <header>
