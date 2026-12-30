@@ -3,7 +3,6 @@ import { db } from "@/lib/firestore";
 import { groupByKategori, type Faq } from "@/lib/faq";
 import { isFilled } from "@/lib/text";
 import { Card } from "@/components/Card";
-import { KreditFoto } from "@/components/KreditFoto";
 import { EmptyState } from "@/components/StatusStates";
 import { ChevronDownIcon, QuestionMarkIcon } from "@/components/icons";
 
@@ -47,8 +46,6 @@ export default async function FaqPage() {
       ) : (
         <EmptyState message="Belum ada FAQ tersedia." />
       )}
-
-      <KreditFoto />
     </main>
   );
 }
