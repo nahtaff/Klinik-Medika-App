@@ -1,22 +1,15 @@
 import Link from "next/link";
 import { loadDoctors, type Doctor } from "@/lib/firestore";
-import { HARI_LABEL, HARI_URUTAN } from "@/lib/hari";
 import { groupJadwalByHari, kalenderPraktik } from "@/lib/jadwal";
 import { isFilled } from "@/lib/text";
 import { Card } from "@/components/Card";
 import {
-  AvailabilityBadge,
   BadgeHariIni,
+  DaftarMingguan,
   DaftarTanggal,
 } from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
 import { CalendarIcon, ClockIcon, SiluetDokter } from "@/components/icons";
-
-function daySeparatorClass(index: number): string {
-  // Dua kolom di md, satu kolom mulai lg (baris kedua ikut bergaris).
-  if (index === 0) return "";
-  return `border-foreground/10 ${index === 1 ? "lg:border-t" : "md:border-t"}`;
-}
 
 // FR-03. Server Component; revalidasi ISR diatur sekali di app/layout.tsx.
 export default async function JadwalDokter() {
@@ -120,36 +113,7 @@ function JadwalContent({ doctor }: { doctor: Doctor }) {
 
         <Card title="Jadwal Praktik" icon={<ClockIcon />}>
           {hasJadwalData ? (
-            <ul className="grid gap-x-6 divide-y divide-foreground/10 md:grid-cols-2 md:divide-y-0 lg:grid-cols-1">
-              {HARI_URUTAN.map((hari, index) => {
-                const sesi = jadwalByHari.get(hari);
-                return (
-                  <li
-                    key={hari}
-                    className={`flex items-center justify-between gap-2 py-2 text-sm ${daySeparatorClass(index)}`}
-                  >
-                    <span className="text-foreground/70">
-                      {HARI_LABEL[hari]}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      {sesi && (
-                        <span className="flex flex-col text-right font-medium text-foreground">
-                          {sesi.map(({ jam_mulai, jam_selesai }, i) => (
-                            <span key={i}>
-                              {jam_mulai} - {jam_selesai}
-                            </span>
-                          ))}
-                        </span>
-                      )}
-                      <AvailabilityBadge
-                        available={Boolean(sesi)}
-                        label={sesi ? "Tersedia" : "Tutup"}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <DaftarMingguan {...kalender} />
           ) : (
             <p className="py-2 text-center text-sm text-foreground/60">
               Jadwal praktik belum tersedia.

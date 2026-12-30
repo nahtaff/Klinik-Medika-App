@@ -253,11 +253,15 @@ function InfoContent({
               >
                 <Link
                   href={`/layanan/${service.id}`}
-                  className="flex items-start gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-primary hover:underline"
+                  className="flex items-start gap-2 text-sm text-foreground/80 underline-offset-4 lg:gap-3 hover:text-primary hover:underline"
                 >
                   <span className="mt-0.5 text-primary lg:hidden">
                     <CheckIcon className="h-4 w-4" />
                   </span>
+                  <span
+                    aria-hidden="true"
+                    className="mt-[7px] hidden h-1.5 w-1.5 shrink-0 rounded-full bg-primary lg:block"
+                  />
                   {service.nama}
                 </Link>
               </li>
