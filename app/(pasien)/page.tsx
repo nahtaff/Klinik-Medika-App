@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   loadContactInfo,
@@ -13,6 +14,8 @@ import { Card } from "@/components/Card";
 import { StatusHariIni } from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
 import { InstallAppCard } from "@/components/InstallAppCard";
+import { KreditFoto } from "@/components/KreditFoto";
+import fotoMeja from "@/app/_foto/meja-dokter.webp";
 import {
   CalendarIcon,
   CheckIcon,
@@ -62,14 +65,43 @@ export default async function Home() {
   // terlalu panjang.
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-7xl">
-      <header>
-        <h1 className="font-heading text-2xl font-bold text-primary">
-          {namaKlinik}
-        </h1>
-        <StatusHariIni
-          jamOperasional={info?.jam_operasional}
-          awal={statusHariIni(info?.jam_operasional)}
-        />
+      <header className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-10">
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-primary lg:text-4xl">
+            {namaKlinik}
+          </h1>
+          <StatusHariIni
+            jamOperasional={info?.jam_operasional}
+            awal={statusHariIni(info?.jam_operasional)}
+          />
+          <div className="mt-6 hidden gap-3 lg:flex">
+            <Link
+              href="/daftar"
+              prefetch={false}
+              className="rounded-full border border-primary bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+            >
+              Daftar Kunjungan
+            </Link>
+            <Link
+              href="/jadwal"
+              className="rounded-full border border-primary/40 px-5 py-2.5 text-sm font-semibold text-primary hover:border-primary"
+            >
+              Lihat Jadwal
+            </Link>
+          </div>
+        </div>
+        {/* Lazy + display:none: di ponsel fotonya tidak ikut diunduh. */}
+        <figure className="hidden lg:block">
+          <Image
+            src={fotoMeja}
+            alt=""
+            sizes="600px"
+            className="h-72 w-full rounded-2xl object-cover"
+          />
+          <figcaption>
+            <KreditFoto />
+          </figcaption>
+        </figure>
       </header>
 
       {info || services.length > 0 ? (

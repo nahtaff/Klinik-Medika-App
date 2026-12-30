@@ -2,7 +2,35 @@ import Link from "next/link";
 import { loadServices } from "@/lib/firestore";
 import { isFilled } from "@/lib/text";
 import { EmptyState } from "@/components/StatusStates";
-import { ChevronDownIcon } from "@/components/icons";
+import {
+  ChevronDownIcon,
+  ClipboardPlusIcon,
+  DocumentIcon,
+  DropletIcon,
+  PillIcon,
+  PulseIcon,
+  StethoscopeIcon,
+} from "@/components/icons";
+
+// Ikon ditebak dari nama karena layanan tidak menyimpan ikon. Yang pertama
+// cocok dipakai; layanan baru yang tidak dikenali mendapat stetoskop.
+const IKON_LAYANAN = [
+  { pola: /tekanan darah|tensi|jantung/i, icon: PulseIcon },
+  { pola: /gula|darah|kolesterol/i, icon: DropletIcon },
+  { pola: /surat/i, icon: DocumentIcon },
+  { pola: /obat/i, icon: PillIcon },
+  { pola: /pemeriksaan/i, icon: ClipboardPlusIcon },
+];
+
+function IkonLayanan({ nama = "" }: { nama?: string }) {
+  const Icon =
+    IKON_LAYANAN.find(({ pola }) => pola.test(nama))?.icon ?? StethoscopeIcon;
+  return (
+    <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary lg:flex">
+      <Icon className="h-5 w-5" />
+    </span>
+  );
+}
 
 // FR-02. Server Component; revalidasi ISR diatur sekali di app/layout.tsx.
 export default async function LayananPage() {
@@ -27,6 +55,7 @@ export default async function LayananPage() {
                 href={`/layanan/${service.id}`}
                 className="flex h-full items-center gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm hover:border-primary/40"
               >
+                <IkonLayanan nama={service.nama} />
                 <div className="min-w-0 flex-1">
                   <h2 className="font-heading text-sm font-semibold text-foreground">
                     {service.nama}

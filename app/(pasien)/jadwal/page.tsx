@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { loadDoctors, type Doctor } from "@/lib/firestore";
 import { HARI_LABEL, HARI_URUTAN } from "@/lib/hari";
@@ -10,7 +11,9 @@ import {
   DaftarTanggal,
 } from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
-import { CalendarIcon, ClockIcon, PersonIcon } from "@/components/icons";
+import { CalendarIcon, ClockIcon } from "@/components/icons";
+import { KreditFoto } from "@/components/KreditFoto";
+import fotoStetoskop from "@/app/_foto/stetoskop.webp";
 
 function daySeparatorClass(index: number): string {
   // Dua kolom di md, satu kolom mulai lg (baris kedua ikut bergaris).
@@ -47,6 +50,9 @@ export default async function JadwalDokter() {
           >
             Daftar Kunjungan
           </Link>
+          {doctors.some((doctor) => !isFilled(doctor.foto_url)) && (
+            <KreditFoto />
+          )}
         </>
       ) : (
         <EmptyState message="Data dokter belum tersedia." />
@@ -86,9 +92,14 @@ function JadwalContent({ doctor }: { doctor: Doctor }) {
                 className="h-16 w-16 shrink-0 rounded-full object-cover"
               />
             ) : (
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <PersonIcon />
-              </span>
+              // Ilustrasi tanpa wajah: jangan pasang wajah orang lain di atas
+              // nama dokter. Hilang sendiri begitu foto_url diisi.
+              <Image
+                src={fotoStetoskop}
+                alt=""
+                sizes="64px"
+                className="h-16 w-16 shrink-0 rounded-full object-cover"
+              />
             )}
             <div className="min-w-0 flex-1">
               {hasNama && (
