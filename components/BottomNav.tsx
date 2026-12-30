@@ -32,10 +32,14 @@ const ITEMS: NavItem[] = [
 ];
 
 // Layanan dan FAQ dibuka dari Beranda, jadi Beranda tetap aktif (Gambar 4.4).
+// Di Vercel, HTML Beranda (ISR) dirender dengan pathname "/index".
 function isActive(href: string, pathname: string): boolean {
   if (href !== "/") return pathname.startsWith(href);
   return (
-    pathname === "/" || pathname.startsWith("/layanan") || pathname.startsWith("/faq")
+    pathname === "/" ||
+    pathname === "/index" ||
+    pathname.startsWith("/layanan") ||
+    pathname.startsWith("/faq")
   );
 }
 
