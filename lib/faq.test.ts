@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupByKategori } from "./faq";
+import { groupByKategori, ringkasFaq } from "./faq";
 
 describe("groupByKategori", () => {
   it("mengelompokkan per kategori, terurut berdasarkan urutan", () => {
@@ -26,4 +26,17 @@ describe("groupByKategori", () => {
       { kategori: "Lainnya", items: [{ id: "x", kategori: "  " }] },
     ]);
   });
+});
+
+it("ringkasFaq membuang pertanyaan ganda, menjaga urutan, dan membatasi jumlah", () => {
+  const hasil = ringkasFaq(
+    [
+      { id: "c", pertanyaan: "Terima BPJS?", kategori: "Pembayaran", urutan: 3 },
+      { id: "b", pertanyaan: " pilih dokter? ", kategori: "Layanan", urutan: 2 },
+      { id: "a", pertanyaan: "Pilih dokter?", kategori: "Layanan", urutan: 1 },
+      { id: "d", pertanyaan: "Cara pasang?", kategori: "Aplikasi", urutan: 4 },
+    ],
+    2
+  );
+  expect(hasil.map((faq) => faq.id)).toEqual(["a", "c"]);
 });

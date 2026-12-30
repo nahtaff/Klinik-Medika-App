@@ -1,18 +1,9 @@
-import { collection, getDocs } from "firebase/firestore/lite";
-import { db } from "@/lib/firestore";
-import { groupByKategori, type Faq } from "@/lib/faq";
-import { isFilled } from "@/lib/text";
+import { groupByKategori } from "@/lib/faq";
+import { loadFaqs } from "@/lib/firestore";
 import { Card } from "@/components/Card";
+import { FaqItem } from "@/components/FaqItem";
 import { EmptyState } from "@/components/StatusStates";
-import { ChevronDownIcon, QuestionMarkIcon } from "@/components/icons";
-
-async function loadFaqs(): Promise<Faq[] | null> {
-  const snapshot = await getDocs(collection(db, "config_faq"));
-  const items = snapshot.docs
-    .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<Faq, "id">) }))
-    .filter((faq) => isFilled(faq.pertanyaan) && isFilled(faq.jawaban));
-  return items.length > 0 ? items : null;
-}
+import { QuestionMarkIcon } from "@/components/icons";
 
 export default async function FaqPage() {
   const faqs = await loadFaqs();
@@ -26,7 +17,7 @@ export default async function FaqPage() {
         </p>
       </header>
 
-      {faqs ? (
+      {faqs.length > 0 ? (
         <div className="flex flex-col gap-4">
           {groupByKategori(faqs).map((group) => (
             <Card
@@ -37,7 +28,7 @@ export default async function FaqPage() {
             >
               <div className="flex flex-col divide-y divide-foreground/10">
                 {group.items.map((faq) => (
-                  <AccordionItem key={faq.id} faq={faq} />
+                  <FaqItem key={faq.id} faq={faq} />
                 ))}
               </div>
             </Card>
@@ -47,23 +38,5 @@ export default async function FaqPage() {
         <EmptyState message="Belum ada FAQ tersedia." />
       )}
     </main>
-  );
-}
-
-// Native <details>: buka/tutup tanpa state React, jalan tanpa JavaScript, dan
-// jawaban yang tertutup tetap bisa ditemukan lewat "Cari di halaman".
-// Chevron di depan teks (bukan di ujung kanan) supaya mudah dikaitkan dengan
-// pertanyaannya, terutama bagi pengguna kaca pembesar layar.
-function AccordionItem({ faq }: { faq: Faq }) {
-  return (
-    <details className="group">
-      <summary className="flex cursor-pointer list-none items-start gap-2 py-3 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
-        <ChevronDownIcon className="mt-0.5 -rotate-90 text-foreground/50 group-open:rotate-0 motion-safe:transition-transform" />
-        {faq.pertanyaan}
-      </summary>
-      <div className="whitespace-pre-line pb-3 pl-6 text-sm leading-6 text-foreground/70">
-        {faq.jawaban}
-      </div>
-    </details>
   );
 }

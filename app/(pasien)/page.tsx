@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   loadContactInfo,
+  loadFaqs,
   loadServices,
   type ContactInfo,
   type Service,
 } from "@/lib/firestore";
+import { ringkasFaq, type Faq } from "@/lib/faq";
 import {
   HARI_LABEL,
   HARI_URUTAN,
@@ -17,6 +19,7 @@ import { buildMapsLink } from "@/lib/maps";
 import { isFilled } from "@/lib/text";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { Card } from "@/components/Card";
+import { FaqItem } from "@/components/FaqItem";
 import { DaftarJam, StatusHariIni } from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
 import { InstallAppCard } from "@/components/InstallAppCard";
@@ -38,6 +41,7 @@ import {
 // Mulai lg kolomnya sejajar dengan Jam Operasional yang tinggi, jadi muat 6.
 const RINGKASAN_LAYANAN = 4;
 const RINGKASAN_LAYANAN_LG = 6;
+const RINGKASAN_FAQ = 6;
 
 // Gambar 4.3, hanya di bawah lg: di desktop semuanya sudah terjangkau dari
 // header, banner, dan panel info. Daftar tanpa prefetch: chunk-nya memuat firebase/auth.
@@ -56,9 +60,10 @@ const AKSES_CEPAT = [
 
 // Server Component; revalidasi ISR diatur sekali di app/layout.tsx.
 export default async function Home() {
-  const [info, services] = await Promise.all([
+  const [info, services, faqs] = await Promise.all([
     loadContactInfo(),
     loadServices(),
+    loadFaqs(),
   ]);
   const namaKlinik = isFilled(info?.nama_klinik)
     ? info.nama_klinik
@@ -143,8 +148,44 @@ export default async function Home() {
         </ul>
       </section>
 
+      {faqs.length > 0 && <FaqRingkas faqs={ringkasFaq(faqs, RINGKASAN_FAQ)} />}
+
       <InstallAppCard />
     </main>
+  );
+}
+
+// Khusus desktop; di bawah lg FAQ dibuka dari Akses Cepat. Kolomnya mengikuti
+// panel info di atasnya (1/3 dan 2/3).
+function FaqRingkas({ faqs }: { faqs: Faq[] }) {
+  return (
+    <section
+      aria-labelledby="faq-beranda"
+      className="hidden rounded-2xl border border-foreground/10 bg-white py-8 lg:grid lg:grid-cols-3"
+    >
+      <div className="px-8">
+        <h2
+          id="faq-beranda"
+          className="font-heading text-lg font-semibold text-foreground"
+        >
+          Pertanyaan yang sering diajukan
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-foreground/70">
+          Klik pertanyaan untuk melihat jawabannya.
+        </p>
+        <Link
+          href="/faq"
+          className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          Lihat semua FAQ
+        </Link>
+      </div>
+      <div className="col-span-2 -my-3 divide-y divide-foreground/10 px-8">
+        {faqs.map((faq) => (
+          <FaqItem key={faq.id} faq={faq} />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -228,12 +269,6 @@ function InfoContent({
               </div>
             </Card>
           )}
-          <Link
-            href="/faq"
-            className="hidden text-sm font-semibold text-primary underline-offset-4 hover:underline lg:inline"
-          >
-            Pertanyaan yang sering diajukan
-          </Link>
         </div>
       )}
 

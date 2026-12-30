@@ -17,6 +17,7 @@ import {
   query,
   where,
 } from "firebase/firestore/lite";
+import type { Faq } from "@/lib/faq";
 import { app } from "@/lib/firebase";
 import type { JadwalEntry } from "@/lib/jadwal";
 import { isFilled } from "@/lib/text";
@@ -72,6 +73,14 @@ export async function loadService(id: string): Promise<Service | null> {
   if (!snap.exists()) return null;
   const service = { id: snap.id, ...(snap.data() as Omit<Service, "id">) };
   return service.aktif === true && isFilled(service.nama) ? service : null;
+}
+
+// FR-04: dipakai halaman FAQ dan ringkasan di Beranda.
+export async function loadFaqs(): Promise<Faq[]> {
+  const snapshot = await getDocs(collection(db, "config_faq"));
+  return snapshot.docs
+    .map((d) => ({ id: d.id, ...(d.data() as Omit<Faq, "id">) }))
+    .filter((faq) => isFilled(faq.pertanyaan) && isFilled(faq.jawaban));
 }
 
 export interface Doctor {
