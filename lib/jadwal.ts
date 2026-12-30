@@ -37,6 +37,11 @@ export function groupJadwalByHari(
   return byHari;
 }
 
+// "08:00 - 12:00, 16:00 - 20:00"
+export function labelSesi(sesi: Sesi[]): string {
+  return sesi.map((s) => `${s.jam_mulai} - ${s.jam_selesai}`).join(", ");
+}
+
 export type StatusTanggal = "tersedia" | "tutup" | "berhalangan";
 
 export interface HariKalender {

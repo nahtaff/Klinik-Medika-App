@@ -3,13 +3,14 @@ import { loadDoctors, type Doctor } from "@/lib/firestore";
 import { groupJadwalByHari, kalenderPraktik } from "@/lib/jadwal";
 import { isFilled } from "@/lib/text";
 import { Card } from "@/components/Card";
+import { FotoDokter } from "@/components/FotoDokter";
 import {
   BadgeHariIni,
   DaftarMingguan,
   DaftarTanggal,
 } from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
-import { CalendarIcon, ClockIcon, SiluetDokter } from "@/components/icons";
+import { CalendarIcon, ClockIcon } from "@/components/icons";
 
 // FR-03. Server Component; revalidasi ISR diatur sekali di app/layout.tsx.
 export default async function JadwalDokter() {
@@ -71,18 +72,7 @@ function JadwalContent({ doctor }: { doctor: Doctor }) {
       <div className="flex flex-col gap-4">
         <section className="rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm">
           <div className="flex items-center gap-4">
-            {hasFoto ? (
-              // eslint-disable-next-line @next/next/no-img-element -- foto_url berasal dari Firebase Storage, domain tidak diketahui di build time
-              <img
-                src={doctor.foto_url}
-                alt={hasNama ? doctor.nama : "Foto dokter"}
-                className="h-16 w-16 shrink-0 rounded-full object-cover"
-              />
-            ) : (
-              <span className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-primary/10 text-primary">
-                <SiluetDokter />
-              </span>
-            )}
+            <FotoDokter doctor={doctor} />
             <div className="min-w-0 flex-1">
               {hasNama && (
                 <h2 className="truncate font-heading text-lg font-bold text-foreground">

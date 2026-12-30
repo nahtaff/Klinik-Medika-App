@@ -5,8 +5,14 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { auth } from "@/lib/auth";
 import type { Doctor } from "@/lib/firestore";
 import { labelTanggal } from "@/lib/hari";
-import { groupJadwalByHari, kalenderPraktik, type HariKalender } from "@/lib/jadwal";
+import {
+  groupJadwalByHari,
+  kalenderPraktik,
+  labelSesi,
+  type HariKalender,
+} from "@/lib/jadwal";
 import { buatPendaftaran } from "@/lib/pendaftaran";
+import { FotoDokter } from "@/components/FotoDokter";
 
 type Pesan = { jenis: "galat" | "sukses"; teks: string };
 
@@ -44,6 +50,7 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
   }, [dokter]);
 
   const tersedia = hari.filter((h) => h.status === "tersedia");
+  const terpilih = tersedia.find((h) => h.tanggal === tanggal);
 
   const kirim = useCallback(
     async (event: FormEvent) => {
@@ -104,7 +111,26 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
       className="flex flex-col gap-5 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:p-6"
     >
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
+        {dokter && (
+          <div className="hidden items-center gap-4 lg:flex">
+            <FotoDokter doctor={dokter} />
+            <div className="min-w-0">
+              <p className="truncate font-heading text-lg font-bold text-foreground">
+                {dokter.nama ?? "Dokter"}
+              </p>
+              <p className="truncate text-sm text-foreground/60">
+                {dokter.spesialisasi}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Mulai lg dropdown hanya perlu kalau ada lebih dari satu dokter. */}
+        <div
+          className={`flex flex-col gap-1.5 ${
+            doctors.length === 1 ? "lg:hidden" : ""
+          }`}
+        >
           <label
             htmlFor="dokter"
             className="text-sm font-medium text-foreground"
@@ -137,10 +163,12 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
             <div
               role="group"
               aria-label="Pilih tanggal praktik"
-              className="flex flex-wrap gap-2"
+              className="flex flex-wrap gap-2 lg:grid lg:grid-cols-6"
             >
               {tersedia.map((h) => {
                 const aktif = h.tanggal === tanggal;
+                const label = labelTanggal(h.tanggal);
+                const [namaHari, tgl] = label.split(", ");
                 return (
                   <button
                     key={h.tanggal}
@@ -148,13 +176,19 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
                     aria-pressed={aktif}
                     onClick={() => setTanggal(h.tanggal)}
                     disabled={mengirim}
-                    className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                    className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors lg:rounded-xl lg:px-1 lg:py-2 ${
                       aktif
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-foreground/20 text-foreground hover:border-primary/40"
                     }`}
                   >
-                    {labelTanggal(h.tanggal)}
+                    <span className="lg:hidden">{label}</span>
+                    <span className="hidden text-xs font-normal lg:block">
+                      {namaHari}
+                    </span>
+                    <span className="hidden font-semibold whitespace-nowrap lg:block">
+                      {tgl}
+                    </span>
                   </button>
                 );
               })}
@@ -193,9 +227,22 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
           />
         </div>
 
-        <p className="rounded-xl bg-foreground/5 p-3 text-xs text-foreground/70">
-          Pendaftaran akan dikonfirmasi admin klinik.
-        </p>
+        <div className="rounded-xl bg-foreground/5 p-3 text-xs text-foreground/70 lg:p-4">
+          {pesan?.jenis !== "sukses" && (
+            <p className="mb-1 hidden text-sm font-semibold text-foreground lg:block">
+              {terpilih
+                ? [
+                    labelTanggal(terpilih.tanggal),
+                    labelSesi(terpilih.sesi),
+                    dokter?.nama,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")
+                : "Tanggal belum dipilih"}
+            </p>
+          )}
+          <p>Pendaftaran akan dikonfirmasi admin klinik.</p>
+        </div>
 
         {pesan && (
           <p
