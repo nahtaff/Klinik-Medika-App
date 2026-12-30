@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeIndonesianPhone } from "./phone";
+import { formatNomorLokal, normalizeIndonesianPhone } from "./phone";
 
 // F3: nomor tidak valid harus ditolak sebelum OTP dikirim.
 describe("normalizeIndonesianPhone", () => {
@@ -25,5 +25,12 @@ describe("normalizeIndonesianPhone", () => {
     ["+62abc81234567890", "huruf setelah +62"],
   ])("menolak %s (%s)", (input) => {
     expect(normalizeIndonesianPhone(input)).toBeNull();
+  });
+});
+
+describe("formatNomorLokal", () => {
+  it("menulis nomor E.164 dalam format lokal", () => {
+    expect(formatNomorLokal("+6281234567890")).toBe("0812-3456-7890");
+    expect(formatNomorLokal("+62812345678901")).toBe("0812-3456-78901");
   });
 });

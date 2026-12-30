@@ -26,3 +26,10 @@ export function normalizeIndonesianPhone(input: string): string | null {
 
   return `+62${national}`;
 }
+
+// "+6281234567890" -> "0812-3456-7890", untuk ditampilkan saja.
+export function formatNomorLokal(e164: string): string {
+  return e164
+    .replace(/^\+62/, "0")
+    .replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3");
+}

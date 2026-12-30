@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import type { MessagingResult } from "@/lib/messaging";
+import { AvailabilityBadge } from "@/components/HariIni";
 import { isIosBrowserTab, isStandaloneDisplay } from "@/lib/platform";
 import { simpanTokenNotifikasi } from "@/lib/profil";
 
@@ -114,32 +115,40 @@ export function NotificationSetup() {
   }, []);
 
   return (
-    <section className="rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm">
-      <h2 className="font-heading text-sm font-semibold text-foreground">
-        Notifikasi
-      </h2>
-      <p className="mt-1 text-sm text-foreground/60">
-        Aktifkan notifikasi untuk menerima kabar saat status pendaftaran Anda
-        berubah.
-      </p>
+    // Mulai lg kartunya menjadi baris di panel Akun: teks di kiri, aksi di kanan.
+    <section className="rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-x-8 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:bg-transparent lg:px-0 lg:py-6 lg:shadow-none">
+      <div>
+        <h2 className="font-heading text-sm font-semibold text-foreground lg:text-base">
+          Notifikasi
+        </h2>
+        <p className="mt-1 text-sm text-foreground/60">
+          Aktifkan notifikasi untuk menerima kabar saat status pendaftaran Anda
+          berubah.
+        </p>
+      </div>
 
       {state.kind === "enabled" ? (
-        <p className="mt-3 text-sm font-medium text-primary">
-          Notifikasi aktif di perangkat ini.
-        </p>
+        <>
+          <p className="mt-3 text-sm font-medium text-primary lg:hidden">
+            Notifikasi aktif di perangkat ini.
+          </p>
+          <span className="hidden lg:inline-flex">
+            <AvailabilityBadge available label="Aktif di perangkat ini" />
+          </span>
+        </>
       ) : (
         <button
           type="button"
           onClick={handleEnable}
           disabled={state.kind === "loading"}
-          className="mt-3 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          className="mt-3 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60 lg:mt-0"
         >
           {state.kind === "loading" ? "Memproses..." : "Aktifkan Notifikasi"}
         </button>
       )}
 
       {state.kind === "info" && (
-        <p className="mt-2 text-xs text-foreground/60">{state.message}</p>
+        <p className="mt-2 text-xs text-foreground/60 lg:col-span-2 lg:text-sm">{state.message}</p>
       )}
     </section>
   );
