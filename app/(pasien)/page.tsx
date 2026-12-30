@@ -6,12 +6,18 @@ import {
   type ContactInfo,
   type Service,
 } from "@/lib/firestore";
-import { HARI_LABEL, HARI_URUTAN, mapByHari, statusHariIni } from "@/lib/hari";
+import {
+  HARI_LABEL,
+  HARI_URUTAN,
+  hariIniKey,
+  mapByHari,
+  statusHariIni,
+} from "@/lib/hari";
 import { buildMapsLink } from "@/lib/maps";
 import { isFilled } from "@/lib/text";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { Card } from "@/components/Card";
-import { StatusHariIni } from "@/components/HariIni";
+import { DaftarJam, StatusHariIni } from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
 import { InstallAppCard } from "@/components/InstallAppCard";
 import fotoMeja from "@/app/_foto/meja-dokter.webp";
@@ -29,11 +35,12 @@ import {
 } from "@/components/icons";
 
 // FR-01: Beranda hanya ringkasan; daftar lengkap di /layanan.
-// Mulai lg kartunya sejajar dengan Jam Operasional yang tinggi, jadi muat 6.
+// Mulai lg kolomnya sejajar dengan Jam Operasional yang tinggi, jadi muat 6.
 const RINGKASAN_LAYANAN = 4;
 const RINGKASAN_LAYANAN_LG = 6;
 
-// Gambar 4.3. Daftar tanpa prefetch: chunk-nya memuat firebase/auth.
+// Gambar 4.3, hanya di bawah lg: di desktop semuanya sudah terjangkau dari
+// header, banner, dan panel info. Daftar tanpa prefetch: chunk-nya memuat firebase/auth.
 const AKSES_CEPAT = [
   { href: "/jadwal", label: "Jadwal Dokter", icon: CalendarIcon },
   {
@@ -64,8 +71,17 @@ export default async function Home() {
   // terlalu panjang.
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-7xl">
-      <header className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-10">
-        <div>
+      <header className="lg:relative lg:overflow-hidden lg:rounded-2xl lg:border lg:border-foreground/10 lg:px-8 lg:py-20">
+        {/* Banner khusus desktop. Lazy + display:none: di ponsel fotonya
+            tidak ikut diunduh. Lapisan putih menjaga kontras tulisan. */}
+        <Image
+          src={fotoMeja}
+          alt=""
+          sizes="1232px"
+          className="absolute inset-0 hidden h-full w-full object-cover lg:block"
+        />
+        <div className="absolute inset-0 hidden bg-linear-to-r from-white from-35% via-white/80 via-55% to-transparent to-80% lg:block" />
+        <div className="lg:relative">
           <h1 className="font-heading text-2xl font-bold text-primary lg:text-4xl">
             {namaKlinik}
           </h1>
@@ -89,13 +105,6 @@ export default async function Home() {
             </Link>
           </div>
         </div>
-        {/* Lazy + display:none: di ponsel fotonya tidak ikut diunduh. */}
-        <Image
-          src={fotoMeja}
-          alt=""
-          sizes="600px"
-          className="hidden h-72 w-full rounded-2xl object-cover lg:block"
-        />
       </header>
 
       {info || services.length > 0 ? (
@@ -104,7 +113,7 @@ export default async function Home() {
         <EmptyState message="Informasi klinik belum tersedia." />
       )}
 
-      <section aria-labelledby="akses-cepat">
+      <section aria-labelledby="akses-cepat" className="lg:hidden">
         <h2
           id="akses-cepat"
           className="mb-3 font-heading text-sm font-semibold text-foreground"
@@ -165,12 +174,12 @@ function InfoContent({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
-      {/* Mulai lg: Alamat dan Kontak yang pendek berbagi satu kolom. */}
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] lg:gap-0 lg:rounded-2xl lg:border lg:border-foreground/10 lg:bg-white lg:py-8 lg:[&>*]:px-8 lg:[&>*+*]:border-l!">
+      {/* Mulai lg satu panel tiga kolom; Alamat dan Kontak berbagi kolom. */}
       {(hasLokasi || hasKontak) && (
-        <div className="contents lg:flex lg:flex-col lg:gap-4 lg:[&>:last-child]:flex-1">
+        <div className="contents lg:flex lg:flex-col lg:gap-7">
           {hasLokasi && (
-            <Card title="Alamat" icon={<MapPinIcon />} headingLevel={2}>
+            <Card title="Alamat" icon={<MapPinIcon />} headingLevel={2} polosDiDesktop>
               {hasAlamat && (
                 <p className="text-sm leading-6 text-foreground/80">
                   {info.alamat}
@@ -190,14 +199,14 @@ function InfoContent({
           )}
 
           {hasKontak && (
-            <Card title="Kontak" icon={<ContactBookIcon />} headingLevel={2}>
-              <div className="flex flex-col gap-3 lg:gap-1">
+            <Card title="Kontak" icon={<ContactBookIcon />} headingLevel={2} polosDiDesktop>
+              <div className="flex flex-col gap-3 lg:-my-2 lg:gap-0">
                 {hasTelepon && (
                   <a
                     href={`tel:${info.nomor_telepon!.replace(/[^\d+]/g, "")}`}
                     className="flex min-h-11 items-center gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-primary hover:underline"
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary lg:w-4 lg:bg-transparent">
                       <PhoneIcon />
                     </span>
                     {info.nomor_telepon}
@@ -210,7 +219,7 @@ function InfoContent({
                     rel="noopener noreferrer"
                     className="flex min-h-11 items-center gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-primary hover:underline"
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-whatsapp/10 text-whatsapp">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-whatsapp/10 text-whatsapp lg:w-4 lg:bg-transparent">
                       <WhatsAppIcon />
                     </span>
                     {info.nomor_whatsapp} (WhatsApp)
@@ -219,38 +228,34 @@ function InfoContent({
               </div>
             </Card>
           )}
+          <Link
+            href="/faq"
+            className="hidden text-sm font-semibold text-primary underline-offset-4 hover:underline lg:inline"
+          >
+            Pertanyaan yang sering diajukan
+          </Link>
         </div>
       )}
 
       {hasJadwal && (
-        <Card title="Jam Operasional" icon={<ClockIcon />} headingLevel={2}>
-          <ul className="flex flex-col divide-y divide-foreground/10">
-            {jamEntries.map(({ hari, label, jam }) => (
-              <li
-                key={hari}
-                className="flex items-center justify-between py-2 text-sm"
-              >
-                <span className="text-foreground/70">{label}</span>
-                <span className="font-medium text-foreground">{jam}</span>
-              </li>
-            ))}
-          </ul>
+        <Card title="Jam Operasional" icon={<ClockIcon />} headingLevel={2} polosDiDesktop>
+          <DaftarJam entries={jamEntries} awal={hariIniKey()} />
         </Card>
       )}
 
       {hasLayanan && (
-        <Card title="Layanan" icon={<StethoscopeIcon />} headingLevel={2}>
-          <ul className="flex flex-col gap-2.5 lg:gap-0 lg:divide-y lg:divide-foreground/10">
+        <Card title="Layanan" icon={<StethoscopeIcon />} headingLevel={2} polosDiDesktop>
+          <ul className="flex flex-col gap-2.5 lg:gap-0">
             {services.slice(0, RINGKASAN_LAYANAN_LG).map((service, index) => (
               <li
                 key={service.id}
-                className={`lg:py-2 ${index < RINGKASAN_LAYANAN ? "" : "hidden lg:block"}`}
+                className={`lg:py-1.5 ${index < RINGKASAN_LAYANAN ? "" : "hidden lg:block"}`}
               >
                 <Link
                   href={`/layanan/${service.id}`}
                   className="flex items-start gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-primary hover:underline"
                 >
-                  <span className="mt-0.5 text-primary">
+                  <span className="mt-0.5 text-primary lg:hidden">
                     <CheckIcon className="h-4 w-4" />
                   </span>
                   {service.nama}

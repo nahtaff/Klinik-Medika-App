@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { labelTanggal, statusHariIni } from "@/lib/hari";
+import { hariIniKey, labelTanggal, statusHariIni, type Hari } from "@/lib/hari";
 import {
   groupJadwalByHari,
   kalenderPraktik,
@@ -33,6 +33,46 @@ export function StatusHariIni({
     >
       {status ?? "Jam buka, alamat, dan kontak klinik."}
     </p>
+  );
+}
+
+// Jam operasional di Beranda; mulai lg baris hari ini ditebalkan.
+export function DaftarJam({
+  entries,
+  awal,
+}: {
+  entries: { hari: Hari; label: string; jam: string }[];
+  awal: Hari;
+}) {
+  const [hariIni, setHariIni] = useState(awal);
+  useEffect(() => setHariIni(hariIniKey()), []);
+
+  return (
+    <ul className="flex flex-col divide-y divide-foreground/10 lg:divide-y-0">
+      {entries.map(({ hari, label, jam }) => {
+        const aktif = hari === hariIni;
+        return (
+          <li
+            key={hari}
+            aria-current={aktif ? "date" : undefined}
+            className="flex items-center justify-between py-2 text-sm lg:py-1.5"
+          >
+            <span
+              className={`text-foreground/70 ${aktif ? "lg:font-semibold lg:text-primary" : ""}`}
+            >
+              {label}
+            </span>
+            <span
+              className={`font-medium text-foreground lg:tabular-nums ${
+                aktif ? "lg:font-semibold lg:text-primary" : "lg:font-normal"
+              }`}
+            >
+              {jam}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

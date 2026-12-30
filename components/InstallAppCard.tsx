@@ -94,7 +94,7 @@ export function InstallAppCard() {
   };
 
   return (
-    <section className="rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm">
+    <section className="rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:px-8 lg:py-5 lg:shadow-none">
       <h2 className="font-heading text-sm font-semibold text-foreground">
         Pasang Aplikasi
       </h2>
@@ -121,12 +121,12 @@ export function InstallAppCard() {
         </ol>
       )}
 
-      <div className="mt-3 flex items-center gap-4">
+      <div className="mt-3 flex items-center gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
         <button
           type="button"
           onClick={platform === "ios" ? () => setStepsOpen((open) => !open) : install}
           aria-expanded={platform === "ios" ? stepsOpen : undefined}
-          className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+          className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground lg:border lg:border-primary/40 lg:bg-transparent lg:text-primary lg:hover:border-primary"
         >
           Pasang
         </button>
