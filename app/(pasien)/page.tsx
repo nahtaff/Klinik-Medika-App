@@ -41,7 +41,7 @@ import {
 // Mulai lg kolomnya sejajar dengan Jam Operasional yang tinggi, jadi muat 6.
 const RINGKASAN_LAYANAN = 4;
 const RINGKASAN_LAYANAN_LG = 6;
-const RINGKASAN_FAQ = 6;
+const RINGKASAN_FAQ = 3; // cuplikan; selebihnya di /faq
 
 // Gambar 4.3, hanya di bawah lg: di desktop semuanya sudah terjangkau dari
 // header, banner, dan panel info. Daftar tanpa prefetch: chunk-nya memuat firebase/auth.
@@ -72,7 +72,7 @@ export default async function Home() {
   // Lebar konten (NFR-02): mobile <640px tetap ramping seperti semula
   // (max-w-md / sm:max-w-lg), melebar di tablet (md:max-w-2xl). Di desktop
   // halaman berkolom dan TopBar memakai lg:max-w-7xl; halaman satu kolom
-  // (Masuk, FAQ, detail layanan) berhenti di lg:max-w-3xl supaya baris tidak
+  // (Masuk, detail layanan) berhenti di lg:max-w-3xl supaya baris tidak
   // terlalu panjang.
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-7xl">
