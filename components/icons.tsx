@@ -345,3 +345,15 @@ export function PillIcon({ className = "h-4 w-4 shrink-0" }: { className?: strin
     </svg>
   );
 }
+
+// Pengganti foto dokter selama foto_url kosong: kepala, bahu, dan jas.
+export function SiluetDokter() {
+  return (
+    <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+      <circle cx="32" cy="23" r="11" />
+      <path d="M8 64c0-15 9-26 24-26s24 11 24 26z" />
+      <path className="fill-white" d="M25 38.8 32 52l7-13.2a27 27 0 0 0-14 0z" />
+      <path className="fill-white" d="M31.4 52h1.2v12h-1.2zM42 52h2v2.5h2.5v2H44V59h-2v-2.5h-2.5v-2H42z" />
+    </svg>
+  );
+}

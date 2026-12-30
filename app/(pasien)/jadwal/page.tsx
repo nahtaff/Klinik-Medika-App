@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { loadDoctors, type Doctor } from "@/lib/firestore";
 import { HARI_LABEL, HARI_URUTAN } from "@/lib/hari";
@@ -11,8 +10,7 @@ import {
   DaftarTanggal,
 } from "@/components/HariIni";
 import { EmptyState } from "@/components/StatusStates";
-import { CalendarIcon, ClockIcon } from "@/components/icons";
-import fotoStetoskop from "@/app/_foto/stetoskop.webp";
+import { CalendarIcon, ClockIcon, SiluetDokter } from "@/components/icons";
 
 function daySeparatorClass(index: number): string {
   // Dua kolom di md, satu kolom mulai lg (baris kedua ikut bergaris).
@@ -88,14 +86,9 @@ function JadwalContent({ doctor }: { doctor: Doctor }) {
                 className="h-16 w-16 shrink-0 rounded-full object-cover"
               />
             ) : (
-              // Ilustrasi tanpa wajah: jangan pasang wajah orang lain di atas
-              // nama dokter. Hilang sendiri begitu foto_url diisi.
-              <Image
-                src={fotoStetoskop}
-                alt=""
-                sizes="64px"
-                className="h-16 w-16 shrink-0 rounded-full object-cover"
-              />
+              <span className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-primary/10 text-primary">
+                <SiluetDokter />
+              </span>
             )}
             <div className="min-w-0 flex-1">
               {hasNama && (
