@@ -76,17 +76,20 @@ export default async function Home() {
   // terlalu panjang.
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-7xl">
-      <header className="lg:relative lg:overflow-hidden lg:rounded-2xl lg:border lg:border-foreground/10 lg:px-8 lg:py-20">
-        {/* Banner khusus desktop. Lazy + display:none: di ponsel fotonya
-            tidak ikut diunduh. Lapisan putih menjaga kontras tulisan. */}
+      <header className="relative overflow-hidden rounded-2xl border border-foreground/10 bg-white px-4 pt-36 pb-5 lg:bg-transparent lg:px-8 lg:py-20">
+        {/* Di bawah lg foto ada di atas tulisan; mulai lg foto memenuhi banner
+            dan lapisan putih di kiri menjaga kontras tulisan. */}
         <Image
           src={fotoMeja}
           alt=""
-          sizes="1232px"
-          className="absolute inset-0 hidden h-full w-full object-cover lg:block"
+          loading="eager"
+          fetchPriority="high"
+          sizes="(min-width: 1024px) 1232px, (min-width: 768px) 624px, 100vw"
+          className="absolute inset-x-0 top-0 h-40 w-full object-cover object-right lg:inset-0 lg:h-full lg:object-center"
         />
+        <div className="absolute inset-x-0 top-0 h-40 bg-linear-to-t from-white to-transparent to-50% lg:hidden" />
         <div className="absolute inset-0 hidden bg-linear-to-r from-white from-35% via-white/80 via-55% to-transparent to-80% lg:block" />
-        <div className="lg:relative">
+        <div className="relative">
           <h1 className="font-heading text-2xl font-bold text-primary lg:text-4xl">
             {namaKlinik}
           </h1>
@@ -94,17 +97,17 @@ export default async function Home() {
             jamOperasional={info?.jam_operasional}
             awal={statusHariIni(info?.jam_operasional)}
           />
-          <div className="mt-6 hidden gap-3 lg:flex">
+          <div className="mt-4 flex gap-3 lg:mt-6">
             <Link
               href="/daftar"
               prefetch={false}
-              className="rounded-full border border-primary bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+              className="flex-1 rounded-full border border-primary bg-primary px-5 py-2.5 text-center text-sm font-semibold text-primary-foreground lg:flex-none"
             >
               Daftar Kunjungan
             </Link>
             <Link
               href="/jadwal"
-              className="rounded-full border border-primary/40 px-5 py-2.5 text-sm font-semibold text-primary hover:border-primary"
+              className="hidden rounded-full border border-primary/40 px-5 py-2.5 text-sm font-semibold text-primary hover:border-primary lg:block"
             >
               Lihat Jadwal
             </Link>

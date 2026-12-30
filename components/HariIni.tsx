@@ -43,14 +43,14 @@ export function StatusHariIni({
   );
 }
 
-// Mulai lg baris hari ini berlatar hijau muda dan bertulisan "Hari ini"
-// (tidak hanya dibedakan lewat warna).
+// Baris hari ini berlatar hijau muda dan bertulisan "Hari ini" (tidak hanya
+// dibedakan lewat warna). Di bawah lg tulisannya di baris kedua supaya muat.
 const BARIS_HARI_INI =
-  "lg:-mx-3 lg:rounded-lg lg:border-transparent lg:bg-primary/10 lg:px-3";
+  "-mx-2 rounded-lg border-transparent bg-primary/10 px-2 lg:-mx-3 lg:px-3";
 
 function TandaHariIni() {
   return (
-    <span className="ml-2 hidden text-xs font-medium text-primary lg:inline">
+    <span className="block text-xs font-medium text-primary lg:ml-2 lg:inline">
       Hari ini
     </span>
   );
@@ -80,7 +80,7 @@ export function DaftarJam({
             }`}
           >
             <span
-              className={`text-foreground/70 ${aktif ? "lg:font-semibold lg:text-primary" : ""}`}
+              className={`text-foreground/70 ${aktif ? "font-semibold text-primary" : ""}`}
             >
               {label}
               {aktif && <TandaHariIni />}
@@ -91,7 +91,7 @@ export function DaftarJam({
             />
             <span
               className={`font-medium text-foreground lg:tabular-nums ${
-                aktif ? "lg:font-semibold lg:text-primary" : "lg:font-normal"
+                aktif ? "font-semibold text-primary" : "lg:font-normal"
               }`}
             >
               {jam}
@@ -137,7 +137,7 @@ export function BadgeHariIni(props: KalenderProps) {
   );
 }
 
-// FR-03: jadwal rutin per hari. Mulai lg baris hari ini disorot dan memakai
+// FR-03: jadwal rutin per hari. Baris hari ini disorot dan memakai
 // status sebenarnya, supaya tidak tertulis "Tersedia" saat dokter berhalangan.
 export function DaftarMingguan(props: KalenderProps) {
   const [hariIni] = useKalender(props);
@@ -157,27 +157,23 @@ export function DaftarMingguan(props: KalenderProps) {
             }`}
           >
             <span
-              className={`text-foreground/70 ${aktif ? "lg:font-semibold lg:text-primary" : ""}`}
+              className={`text-foreground/70 ${aktif ? "font-semibold text-primary" : ""}`}
             >
               {HARI_LABEL[hari]}
               {aktif && <TandaHariIni />}
             </span>
             <div className="flex items-center gap-2">
               {sesi && <JamSesi sesi={sesi} />}
-              <span className={`inline-flex ${aktif ? "lg:hidden" : ""}`}>
-                <AvailabilityBadge
-                  available={Boolean(sesi)}
-                  label={sesi ? "Tersedia" : "Tutup"}
-                />
-              </span>
-              {aktif && (
-                <span className="hidden lg:inline-flex">
-                  <AvailabilityBadge
-                    available={hariIni.status === "tersedia"}
-                    label={LABEL_STATUS[hariIni.status]}
-                  />
-                </span>
-              )}
+              <AvailabilityBadge
+                available={aktif ? hariIni.status === "tersedia" : Boolean(sesi)}
+                label={
+                  aktif
+                    ? LABEL_STATUS[hariIni.status]
+                    : sesi
+                      ? "Tersedia"
+                      : "Tutup"
+                }
+              />
             </div>
           </li>
         );
@@ -216,7 +212,7 @@ export function DaftarTanggal(props: KalenderProps) {
           }`}
         >
           <span
-            className={`text-foreground/70 ${index === 0 ? "lg:font-semibold lg:text-primary" : ""}`}
+            className={`text-foreground/70 ${index === 0 ? "font-semibold text-primary" : ""}`}
           >
             {labelTanggal(tanggal)}
             {index === 0 && <TandaHariIni />}

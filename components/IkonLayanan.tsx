@@ -17,12 +17,11 @@ const IKON_LAYANAN = [
   { pola: /pemeriksaan/i, icon: ClipboardPlusIcon },
 ];
 
-// Hanya tampil mulai lg.
 export function IkonLayanan({ nama = "" }: { nama?: string }) {
   const Icon =
     IKON_LAYANAN.find(({ pola }) => pola.test(nama))?.icon ?? StethoscopeIcon;
   return (
-    <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary lg:flex">
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
       <Icon className="h-5 w-5" />
     </span>
   );

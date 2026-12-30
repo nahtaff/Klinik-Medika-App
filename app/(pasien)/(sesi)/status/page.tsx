@@ -4,17 +4,15 @@ import Link from "next/link";
 import { useCallback } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { EmptyState, ErrorState, Skeleton } from "@/components/StatusStates";
-import { StatusBadge } from "@/components/StatusBadge";
 import {
   loadDoctors,
   loadPendaftaran,
   type Doctor,
   type Pendaftaran,
 } from "@/lib/firestore";
-import { labelTanggal, tanggalWib } from "@/lib/hari";
-import { isFilled } from "@/lib/text";
+import { tanggalWib } from "@/lib/hari";
 import { useLoad } from "@/lib/useLoad";
-import { StatusDesktop } from "./status-desktop";
+import { DaftarStatus } from "./daftar-status";
 
 // FR-08: pendaftaran milik pasien yang login, tanggal terdekat dulu. Dibaca di
 // browser dengan sesi pasien; rules mewajibkan filter nomor_telepon sendiri.
@@ -56,13 +54,13 @@ export default function StatusPage() {
       {status === "loading" && <Skeleton label="Memuat pendaftaran" />}
       {status === "error" && <ErrorState onRetry={retry} />}
       {(status === "success" || status === "empty") && data && (
-        <DaftarKartu pendaftaran={data.pendaftaran} doctors={data.doctors} />
+        <IsiStatus pendaftaran={data.pendaftaran} doctors={data.doctors} />
       )}
     </main>
   );
 }
 
-function DaftarKartu({
+function IsiStatus({
   pendaftaran,
   doctors,
 }: {
@@ -84,58 +82,7 @@ function DaftarKartu({
     );
   }
 
-  const namaDokter = new Map(doctors.map((d) => [d.id, d.nama ?? ""]));
-
-  const daftar = urutTerdekat(pendaftaran);
-
-  return (
-    <>
-      <StatusDesktop daftar={daftar} doctors={doctors} />
-      <ul className="flex flex-col gap-3 lg:hidden">
-        {daftar.map((p) => {
-          const dokter = namaDokter.get(p.dokter_id ?? "");
-          return (
-            <li
-              key={p.id}
-              className="rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="font-heading text-sm font-semibold text-foreground">
-                  {[p.tanggal ? labelTanggal(p.tanggal) : "", dokter]
-                    .filter(Boolean)
-                    .join(" - ")}
-                </h2>
-                <StatusBadge status={p.status} />
-              </div>
-
-              {p.status === "dikonfirmasi" && p.nomor_antrean != null && (
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className="text-xs uppercase tracking-wide text-foreground/50">
-                    Nomor Antrean
-                  </span>
-                  <span className="font-heading text-lg font-bold text-primary">
-                    {String(p.nomor_antrean).padStart(2, "0")}
-                  </span>
-                </div>
-              )}
-
-              {p.status === "ditolak" && isFilled(p.alasan_penolakan) && (
-                <p className="mt-2 text-sm text-foreground/70">
-                  Alasan: {p.alasan_penolakan}
-                </p>
-              )}
-
-              {p.status === "menunggu" && isFilled(p.keluhan) && (
-                <p className="mt-2 text-sm text-foreground/60">
-                  Keluhan: {p.keluhan}
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
+  return <DaftarStatus daftar={urutTerdekat(pendaftaran)} doctors={doctors} />;
 }
 
 // "Terdekat" = tanggal hari ini/berikutnya naik; yang sudah lewat di bawah,

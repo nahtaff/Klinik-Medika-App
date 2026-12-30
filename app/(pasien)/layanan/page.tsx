@@ -26,7 +26,7 @@ export default async function LayananPage() {
             <li key={service.id}>
               <Link
                 href={`/layanan/${service.id}`}
-                className="flex h-full items-center gap-3 lg:items-start rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm hover:border-primary/40"
+                className="flex h-full items-start gap-3 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm hover:border-primary/40"
               >
                 <IkonLayanan nama={service.nama} />
                 <div className="min-w-0 flex-1">
@@ -39,12 +39,12 @@ export default async function LayananPage() {
                     </p>
                   )}
                   {isFilled(service.keterangan) && (
-                    <p className="mt-2 hidden text-xs font-medium text-foreground/70 lg:line-clamp-2">
+                    <p className="mt-2 line-clamp-2 text-xs font-medium text-foreground/70">
                       {service.keterangan}
                     </p>
                   )}
                 </div>
-                <ChevronDownIcon className="-rotate-90 text-foreground/50 lg:self-center" />
+                <ChevronDownIcon className="-rotate-90 self-center text-foreground/50" />
               </Link>
             </li>
           ))}

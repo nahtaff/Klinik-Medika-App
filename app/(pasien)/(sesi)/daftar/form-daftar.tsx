@@ -112,7 +112,7 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
     >
       <div className="flex flex-col gap-5">
         {dokter && (
-          <div className="hidden items-center gap-4 lg:flex">
+          <div className="flex items-center gap-4">
             <FotoDokter doctor={dokter} />
             <div className="min-w-0">
               <p className="truncate font-heading text-lg font-bold text-foreground">
@@ -125,10 +125,10 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
           </div>
         )}
 
-        {/* Mulai lg dropdown hanya perlu kalau ada lebih dari satu dokter. */}
+        {/* Dropdown hanya perlu kalau ada lebih dari satu dokter. */}
         <div
           className={`flex flex-col gap-1.5 ${
-            doctors.length === 1 ? "lg:hidden" : ""
+            doctors.length === 1 ? "hidden" : ""
           }`}
         >
           <label
@@ -163,12 +163,11 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
             <div
               role="group"
               aria-label="Pilih tanggal praktik"
-              className="flex flex-wrap gap-2 lg:grid lg:grid-cols-6"
+              className="grid grid-cols-4 gap-2 md:grid-cols-6"
             >
               {tersedia.map((h) => {
                 const aktif = h.tanggal === tanggal;
-                const label = labelTanggal(h.tanggal);
-                const [namaHari, tgl] = label.split(", ");
+                const [namaHari, tgl] = labelTanggal(h.tanggal).split(", ");
                 return (
                   <button
                     key={h.tanggal}
@@ -176,17 +175,16 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
                     aria-pressed={aktif}
                     onClick={() => setTanggal(h.tanggal)}
                     disabled={mengirim}
-                    className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors lg:rounded-xl lg:px-1 lg:py-2 ${
+                    className={`rounded-xl border px-1 py-2 text-sm transition-colors ${
                       aktif
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-foreground/20 text-foreground hover:border-primary/40"
                     }`}
                   >
-                    <span className="lg:hidden">{label}</span>
-                    <span className="hidden text-xs font-normal lg:block">
+                    <span className="block text-xs">
                       {namaHari}
                     </span>
-                    <span className="hidden font-semibold whitespace-nowrap lg:block">
+                    <span className="block font-semibold whitespace-nowrap">
                       {tgl}
                     </span>
                   </button>
@@ -229,7 +227,7 @@ export function FormDaftar({ doctors }: { doctors: Doctor[] }) {
 
         <div className="rounded-xl bg-foreground/5 p-3 text-xs text-foreground/70 lg:p-4">
           {pesan?.jenis !== "sukses" && (
-            <p className="mb-1 hidden text-sm font-semibold text-foreground lg:block">
+            <p className="mb-1 text-sm font-semibold text-foreground">
               {terpilih
                 ? [
                     labelTanggal(terpilih.tanggal),

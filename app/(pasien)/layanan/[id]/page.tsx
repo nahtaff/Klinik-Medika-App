@@ -41,7 +41,7 @@ export default async function DetailLayananPage(
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 py-6 sm:max-w-lg sm:px-6 md:max-w-2xl lg:max-w-7xl">
       <header className="lg:flex lg:flex-col-reverse lg:items-start">
-        <div className="lg:flex lg:items-center lg:gap-3">
+        <div className="flex items-center gap-3">
           <IkonLayanan nama={service.nama} />
           <h1 className="font-heading text-2xl font-bold text-primary">
             {service.nama}
@@ -61,7 +61,7 @@ export default async function DetailLayananPage(
           <dl className="flex flex-col gap-4 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm lg:gap-6 lg:p-8">
             {hasDeskripsi && (
               <div className="flex flex-col gap-0.5">
-                <dt className="text-xs font-medium uppercase tracking-wide text-foreground/60 lg:text-sm lg:normal-case lg:tracking-normal">
+                <dt className="text-sm font-medium text-foreground/60">
                   Deskripsi
                 </dt>
                 <dd className="whitespace-pre-line text-sm leading-6 text-foreground/85 lg:max-w-prose lg:text-base lg:leading-7">
@@ -71,7 +71,7 @@ export default async function DetailLayananPage(
             )}
             {hasKeterangan && (
               <div className="flex flex-col gap-0.5">
-                <dt className="text-xs font-medium uppercase tracking-wide text-foreground/60 lg:text-sm lg:normal-case lg:tracking-normal">
+                <dt className="text-sm font-medium text-foreground/60">
                   Keterangan
                 </dt>
                 <dd className="whitespace-pre-line text-sm leading-6 text-foreground/85 lg:max-w-prose lg:text-base lg:leading-7">
@@ -81,21 +81,13 @@ export default async function DetailLayananPage(
             )}
           </dl>
         ) : (
-          <p className="hidden rounded-2xl border border-foreground/10 bg-white p-8 text-base text-foreground/70 shadow-sm lg:block">
+          <p className="rounded-2xl border border-foreground/10 bg-white p-4 text-sm text-foreground/70 shadow-sm lg:p-8 lg:text-base">
             Penjelasan layanan ini belum tersedia.
           </p>
         )}
 
         <PanelKunjungan doctors={doctors} contact={contact} />
       </div>
-
-      <Link
-        href="/daftar"
-        prefetch={false}
-        className="rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground lg:hidden"
-      >
-        Daftar Kunjungan
-      </Link>
 
       {lainnya.length > 0 && <LayananLainnya services={lainnya} />}
     </main>
@@ -110,9 +102,9 @@ function PanelKunjungan({
   contact: ContactInfo | null;
 }) {
   return (
-    <section className="hidden flex-col gap-5 rounded-2xl border border-foreground/10 bg-white p-8 shadow-sm lg:flex">
+    <section className="flex flex-col gap-4 rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm lg:gap-5 lg:p-8">
       <div>
-        <h2 className="font-heading text-lg font-semibold text-foreground">
+        <h2 className="font-heading text-sm font-semibold text-foreground lg:text-lg">
           Kunjungan
         </h2>
         <StatusHariIni
@@ -147,13 +139,13 @@ function PanelKunjungan({
         <Link
           href="/daftar"
           prefetch={false}
-          className="rounded-full border border-primary bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+          className="flex-1 rounded-full border border-primary bg-primary px-5 py-2.5 text-center text-sm font-semibold whitespace-nowrap text-primary-foreground lg:flex-none"
         >
           Daftar Kunjungan
         </Link>
         <Link
           href="/jadwal"
-          className="rounded-full border border-primary/40 px-5 py-2.5 text-sm font-semibold text-primary"
+          className="flex-1 rounded-full border border-primary/40 px-5 py-2.5 text-center text-sm font-semibold whitespace-nowrap text-primary lg:flex-none"
         >
           Lihat Jadwal
         </Link>

@@ -59,7 +59,7 @@ function KelompokFaq({ group }: { group: FaqGroup }) {
     <section className="rounded-2xl border border-foreground/10 bg-white p-4 shadow-sm lg:grid lg:grid-cols-3 lg:rounded-none lg:border-x-0 lg:border-b-0 lg:bg-transparent lg:px-0 lg:py-6 lg:shadow-none lg:first:border-t-0">
       <div className="mb-3 flex items-center gap-2 lg:mb-0 lg:items-start lg:gap-3 lg:pt-3">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary lg:hidden">
-          <QuestionMarkIcon />
+          <Icon className="h-4 w-4" />
         </span>
         <span className="mt-1 hidden text-primary lg:block">
           <Icon className="h-5 w-5" />
