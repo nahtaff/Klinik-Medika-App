@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="42.9 82 362 220" role="img" aria-label="Klinik Metro Medika">
+<defs>
+<linearGradient id="hijau" gradientUnits="userSpaceOnUse" x1="43" y1="0" x2="291" y2="0">
+<stop offset="0" stop-color="#1D724A"/><stop offset=".45" stop-color="#32894C"/><stop offset=".68" stop-color="#3F974B"/><stop offset="1" stop-color="#6CB94E"/></linearGradient>
+<linearGradient id="kuning" gradientUnits="userSpaceOnUse" x1="291" y1="0" x2="404.5" y2="0">
+<stop offset="0" stop-color="#E0C233"/><stop offset=".55" stop-color="#E7CE30"/><stop offset=".8" stop-color="#EBD627"/><stop offset="1" stop-color="#F7E524"/></linearGradient>
+</defs>
+<path fill="url(#kuning)" d="M291 197 H314.1 L316.2 205.6 C323.5 200.6 331 194.6 342 194.6 C351.2 194.6 355.6 201.4 359.8 206.3 C367.5 201 375 194 387.5 194 C396.5 194 404.5 201.5 404.5 210.5 V302 H378.6 V218 C378.6 212.5 376.8 209.3 373.3 209.3 C369.8 209.3 362.7 214.5 362.7 224 V240 L361.6 302 H333.4 L332.5 218 C332.5 211.5 330.5 208 327.3 208 C322.6 208 316.4 215.5 316.4 222 V302 H291 Z"/>
+<path fill="url(#hijau)" d="M42.9 302 L183.6 82 L184.7 210 L291 82 V302 H223.3 L222.6 210.8 L160.9 275.5 L154.3 146 L57.4 302 Z"/>
+<path fill="#1F7350" d="M292.2 138.7 a56.3 56.3 0 1 0 112.6 0 a56.3 56.3 0 1 0 -112.6 0 Z M296.4 138.7 a52.1 52.1 0 1 1 104.2 0 a52.1 52.1 0 1 1 -104.2 0 Z"/>
+<path fill="#0B884E" d="M339.30 83.16 A56.3 56.3 0 0 1 357.70 83.16 V194.24 A56.3 56.3 0 0 1 339.30 194.24 Z M292.69 131.30 H404.31 A56.3 56.3 0 0 1 404.31 146.10 H292.69 A56.3 56.3 0 0 1 292.69 131.30 Z"/>
+</svg>
